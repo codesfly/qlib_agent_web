@@ -333,12 +333,12 @@ HTML = """<!doctype html>
     <header class='bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4'>
       <div>
         <h1 class='text-2xl md:text-3xl font-bold tracking-tight text-gray-900'>RD Pipeline Dashboard</h1>
-        <p class='text-sm text-gray-500 mt-1 uppercase tracking-widest font-mono'>Quant & Strategy Optimization Terminal</p>
+        <p class='text-sm text-gray-500 mt-1 uppercase tracking-widest font-mono'>量化与策略优化终端</p>
       </div>
       <div class='flex flex-wrap items-center gap-3'>
         <span id='badgeTime' class='inline-flex items-center rounded bg-gray-50 border border-gray-200 px-3 py-1 text-xs font-mono text-gray-500'>更新时间 -</span>
         <span id='badgeSvc' class='inline-flex items-center rounded border px-3 py-1 text-xs font-mono bg-gray-50 border-gray-200 text-gray-500'>服务 -</span>
-        <button id='btnRefresh' type='button' class='rounded bg-white border border-gray-200 px-4 py-1.5 text-sm font-mono text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-200'>REFRESH</button>
+        <button id='btnRefresh' type='button' class='rounded bg-white border border-gray-200 px-4 py-1.5 text-sm font-mono text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-200'>手动刷新</button>
       </div>
     </header>
 
@@ -346,32 +346,32 @@ HTML = """<!doctype html>
 
     <section class='grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4'>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Total Runs</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>总运行次数 (Total Runs)</p>
         <p id='kRuns' class='mt-2 text-3xl font-bold text-gray-900 font-mono'>-</p>
         <p id='kRunsSub' class='text-xs text-emerald-600 mt-1 font-mono'>-</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Best Candidate</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>最佳 Candidate</p>
         <p id='kBest' class='mt-2 text-3xl font-bold text-emerald-600 font-mono'>-</p>
         <p id='kBestRun' class='text-xs text-gray-400 mt-1 truncate font-mono'>-</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Latest Cand</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>最新 Candidate</p>
         <p id='kLast' class='mt-2 text-3xl font-bold text-gray-900 font-mono'>-</p>
         <p id='kLastSub' class='text-xs text-gray-400 mt-1 truncate font-mono'>-</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Validation Dist</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Validation 分布</p>
         <p id='kReco' class='text-[11px] mt-3 leading-relaxed text-gray-500 font-mono'>-</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Top Seed Repo</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>最佳 Seed 仓库</p>
         <p id='kSeed' class='text-[11px] mt-3 leading-relaxed text-gray-500 break-all font-mono'>-</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between'>
         <div>
-          <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Cycle Progress</p>
-          <p class='mt-2 text-sm font-mono text-gray-700'><span id='cycleText'>-/-</span> · Done: <span id='cycleDone'>-</span></p>
+          <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Cycle 进度</p>
+          <p class='mt-2 text-sm font-mono text-gray-700'><span id='cycleText'>-/-</span> · 已完成: <span id='cycleDone'>-</span></p>
         </div>
         <div class='mt-3 w-full'>
           <div class='h-1.5 w-full rounded-full bg-gray-100 overflow-hidden'>
@@ -385,22 +385,22 @@ HTML = """<!doctype html>
     <section class='grid grid-cols-1 md:grid-cols-4 gap-4'>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm md:col-span-2 relative overflow-hidden'>
         <div class='flex items-center justify-between'>
-          <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Active Iteration</p>
-          <span id='liveBadge' class='inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-gray-200 bg-gray-50 text-gray-500'>idle</span>
+          <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>当前活跃迭代 (Active Iteration)</p>
+          <span id='liveBadge' class='inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-gray-200 bg-gray-50 text-gray-500'>空闲</span>
         </div>
         <p class='mt-2 text-xl font-bold text-gray-900 font-mono' id='liveRun'>-</p>
-        <p class='text-sm mt-1 text-gray-500 font-mono'>Iter: <span id='liveIter' class='text-gray-900'>-/-</span> · Done: <span id='liveDone' class='text-gray-900'>-</span> · Stage: <span id='liveStage' class='text-blue-600'>-</span></p>
+        <p class='text-sm mt-1 text-gray-500 font-mono'>迭代: <span id='liveIter' class='text-gray-900'>-/-</span> · 已完成: <span id='liveDone' class='text-gray-900'>-</span> · 阶段: <span id='liveStage' class='text-blue-600'>-</span></p>
         <p class='text-[11px] text-gray-400 mt-3 break-all font-mono border-t border-gray-100 pt-2' id='liveLine'>-</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Iteration Score</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>迭代分数 (Iteration Score)</p>
         <p class='mt-2 text-3xl font-bold text-gray-900 font-mono' id='liveScore'>-</p>
-        <p class='text-[10px] text-gray-400 mt-2 uppercase tracking-wide'>Last completed score</p>
+        <p class='text-[10px] text-gray-400 mt-2 uppercase tracking-wide'>最近一次完成的分数</p>
       </div>
       <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
-        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Refresh Rate</p>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>刷新频率</p>
         <p class='mt-2 text-3xl font-bold text-gray-700 font-mono'>12s</p>
-        <p class='text-[10px] text-gray-400 mt-2 uppercase tracking-wide'>Auto-refresh enabled</p>
+        <p class='text-[10px] text-gray-400 mt-2 uppercase tracking-wide'>已开启自动刷新</p>
       </div>
     </section>
 
@@ -409,23 +409,23 @@ HTML = """<!doctype html>
         
         <div class='p-4 border-b border-gray-100 space-y-3 bg-white rounded-t-xl z-10'>
           <div class='grid grid-cols-1 lg:grid-cols-12 gap-3'>
-            <input id='fQuery' type='text' class='lg:col-span-5 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-gray-400 font-mono transition-colors' placeholder='Search runId / repo / path...'>
+            <input id='fQuery' type='text' class='lg:col-span-5 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-gray-400 font-mono transition-colors' placeholder='搜索 runId / 仓库 / 路径...'>
             <select id='fStatus' class='lg:col-span-2 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono bg-white'>
-              <option value='all'>Status: All</option><option value='ok'>OK</option><option value='error'>Error</option><option value='unknown'>Unknown</option>
+              <option value='all'>状态: 全部</option><option value='ok'>正常 (OK)</option><option value='error'>异常 (Error)</option><option value='unknown'>未知 (Unknown)</option>
             </select>
             <select id='fReco' class='lg:col-span-2 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono bg-white'>
-              <option value='all'>Valid: All</option><option value='GO_DRY_RUN'>GO_DRY_RUN</option><option value='NEEDS_MORE_ITERATION'>NEEDS_MORE</option><option value='N/A'>N/A</option>
+              <option value='all'>验证: 全部</option><option value='GO_DRY_RUN'>GO_DRY_RUN</option><option value='NEEDS_MORE_ITERATION'>NEEDS_MORE</option><option value='N/A'>N/A</option>
             </select>
             <select id='fSort' class='lg:col-span-3 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono bg-white'>
-              <option value='time_desc'>Time (Newest)</option><option value='time_asc'>Time (Oldest)</option><option value='score_desc'>Score (High)</option><option value='score_asc'>Score (Low)</option>
+              <option value='time_desc'>时间 (由新到旧)</option><option value='time_asc'>时间 (由旧到新)</option><option value='score_desc'>分数 (由高到低)</option><option value='score_asc'>分数 (由低到高)</option>
             </select>
           </div>
           <div class='flex flex-wrap items-center gap-5 text-xs text-gray-600 font-mono'>
             <label class='inline-flex items-center gap-2 cursor-pointer hover:text-gray-900'>
-              <input id='fImp' type='checkbox' class='h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500'> Only Improved
+              <input id='fImp' type='checkbox' class='h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500'> 仅显示 Improved (有提升)
             </label>
             <label class='inline-flex items-center gap-2 cursor-pointer hover:text-gray-900'>
-              <input id='fAuto' type='checkbox' class='h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500' checked> Auto Refresh
+              <input id='fAuto' type='checkbox' class='h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500' checked> 开启自动刷新
             </label>
             <span id='rowHint' class='text-gray-400 ml-auto'>-</span>
           </div>
@@ -436,16 +436,16 @@ HTML = """<!doctype html>
             <thead class='sticky top-0 z-20'>
               <tr class='bg-gray-50/90 backdrop-blur-sm text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100'>
                 <th class='px-4 py-3 font-semibold'>runId</th>
-                <th class='px-3 py-3 font-semibold'>Status</th>
-                <th class='px-3 py-3 font-semibold'>Source</th>
-                <th class='px-3 py-3 font-semibold text-right'>Score</th>
-                <th class='px-3 py-3 font-semibold text-center'>Imp</th>
+                <th class='px-3 py-3 font-semibold'>状态</th>
+                <th class='px-3 py-3 font-semibold'>数据源</th>
+                <th class='px-3 py-3 font-semibold text-right'>分数 (Score)</th>
+                <th class='px-3 py-3 font-semibold text-center'>提升</th>
                 <th class='px-3 py-3 font-semibold'>Validation</th>
                 <th class='px-3 py-3 font-semibold'>Seed Repo</th>
                 <th class='px-3 py-3 font-semibold'>Seed Path</th>
-                <th class='px-3 py-3 font-semibold text-center'>Pro</th>
-                <th class='px-3 py-3 font-semibold text-center'>Dep</th>
-                <th class='px-4 py-3 font-semibold text-right'>Finished At (SH)</th>
+                <th class='px-3 py-3 font-semibold text-center'>晋升 (Promote)</th>
+                <th class='px-3 py-3 font-semibold text-center'>部署 (Deploy)</th>
+                <th class='px-4 py-3 font-semibold text-right'>完成时间 (上海)</th>
               </tr>
             </thead>
             <tbody id='runTable' class='font-mono text-[11px] divide-y divide-gray-100'></tbody>
@@ -456,52 +456,52 @@ HTML = """<!doctype html>
       <aside class='xl:col-span-4 space-y-4 h-[760px] overflow-y-auto pr-1'>
         
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
-          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cycle Compare (Last 8)</h3>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cycle 对比 (最近 8 条)</h3>
           <div id='cycleCompare' class='space-y-2'></div>
         </section>
 
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
-          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Gates Heatmap (Last 12)</h3>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Gates 热力图 (最近 12 条)</h3>
           <div id='gatesHeat' class='space-y-1 text-[11px]'></div>
         </section>
 
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
-          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Run Diff (Selected vs Prev)</h3>
-          <pre id='runDiff' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 max-h-48 overflow-auto leading-relaxed'>Select a run on the left</pre>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Run Diff (当前选中 vs 上一条)</h3>
+          <pre id='runDiff' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 max-h-48 overflow-auto leading-relaxed'>请在左侧点击选择一条运行记录</pre>
         </section>
 
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col'>
           <div class='flex items-center justify-between mb-3'>
-            <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Run Details</h3>
+            <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 运行详情 (Run Details)</h3>
             <div class='inline-flex rounded bg-gray-100 p-1 border border-gray-200'>
               <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-white text-gray-900 shadow-sm border border-gray-200' data-tab='meta'>Meta</button>
               <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900' data-tab='json'>JSON</button>
             </div>
           </div>
-          <pre id='boxMeta' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 h-56 overflow-auto leading-relaxed'>Select a run on the left</pre>
+          <pre id='boxMeta' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 h-56 overflow-auto leading-relaxed'>请在左侧点击选择一条运行记录</pre>
           <pre id='boxJson' class='hidden rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 h-56 overflow-auto leading-relaxed'></pre>
         </section>
 
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col'>
           <div class='flex flex-wrap items-center justify-between mb-3 gap-2'>
-            <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Logs Preview</h3>
+            <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> 日志预览 (Logs)</h3>
             <div class='inline-flex rounded bg-gray-100 p-1 border border-gray-200'>
               <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-white text-gray-900 shadow-sm border border-gray-200' data-kind='iterate'>Iterate</button>
               <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900' data-kind='bridge'>Bridge</button>
               <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900' data-kind='validation'>Validation</button>
             </div>
           </div>
-          <pre id='boxLog' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 h-56 overflow-auto leading-relaxed'>Click a button above to load</pre>
+          <pre id='boxLog' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 h-56 overflow-auto leading-relaxed'>点击上方按钮加载对应日志</pre>
         </section>
 
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
           <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Scout Top</h3>
-          <pre id='boxScout' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 max-h-48 overflow-auto leading-relaxed'>Loading...</pre>
+          <pre id='boxScout' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 max-h-48 overflow-auto leading-relaxed'>加载中...</pre>
         </section>
 
         <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
-          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> Service Journal</h3>
-          <pre id='boxJournal' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 h-64 overflow-auto leading-relaxed'>Loading...</pre>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> 服务日志 (Service Journal)</h3>
+          <pre id='boxJournal' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 h-64 overflow-auto leading-relaxed'>加载中...</pre>
         </section>
       </aside>
     </main>
@@ -542,11 +542,11 @@ HTML = """<!doctype html>
     var d = new Date(isoStr);
     if (isNaN(d.getTime())) return isoStr; 
     try {
-      var parts = new Intl.DateTimeFormat('en-US', {
+      var parts = new Intl.DateTimeFormat('zh-CN', {
         timeZone: 'Asia/Shanghai',
         year: 'numeric', month: '2-digit', day: '2-digit',
         hour: '2-digit', minute: '2-digit', second: '2-digit',
-        hourCycle: 'h23'
+        hour12: false
       }).formatToParts(d);
       
       var m = {};
@@ -593,7 +593,7 @@ HTML = """<!doctype html>
     var r = await fetch(url, {cache: 'no-store'});
     var t = await r.text();
     try { return JSON.parse(t); }
-    catch(e){ throw new Error('JSON Parsing Failed: ' + e.message + ' @ ' + url + '\\n' + t.slice(0,220)); }
+    catch(e){ throw new Error('JSON 解析失败: ' + e.message + ' @ ' + url + '\\n' + t.slice(0,220)); }
   }
 
   function sortedRuns(arr){
@@ -606,7 +606,7 @@ HTML = """<!doctype html>
 
   function renderStatus(s){
     // 使用上海时间更新顶部 Badge
-    $('badgeTime').textContent = 'UPDATED ' + shTime(s.time, 'time');
+    $('badgeTime').textContent = '更新时间 ' + shTime(s.time, 'time');
 
     var live = s.live || {};
     $('liveRun').textContent = live.runId || '-';
@@ -617,16 +617,16 @@ HTML = """<!doctype html>
     $('liveScore').textContent = num(live.lastScore);
 
     if (live.active) {
-      $('liveBadge').textContent = 'running';
+      $('liveBadge').textContent = '运行中';
       $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-emerald-200 bg-emerald-50 text-emerald-700';
     } else {
-      $('liveBadge').textContent = 'idle';
+      $('liveBadge').textContent = '空闲';
       $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-gray-200 bg-gray-50 text-gray-500';
     }
 
     var svc = ((s.services||{}).rd_optimize_qlib)||{};
     var ok = svc.ActiveState === 'active' || (svc.ActiveState === 'inactive' && svc.Result === 'success');
-    $('badgeSvc').textContent = 'RD-LOOP: ' + (ok ? 'OK' : 'ERR');
+    $('badgeSvc').textContent = 'RD-LOOP: ' + (ok ? '正常' : '异常');
     $('badgeSvc').className = 'inline-flex items-center rounded border px-3 py-1 text-xs font-mono ' + (ok
       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
       : 'bg-red-50 text-red-700 border-red-200');
@@ -637,11 +637,11 @@ HTML = """<!doctype html>
     var scores = ls.scores || {};
 
     $('kRuns').textContent = agg.count || 0;
-    $('kRunsSub').textContent = 'IMPROVED: ' + (agg.improved_count || 0);
+    $('kRunsSub').textContent = '提升次数: ' + (agg.improved_count || 0);
     $('kBest').textContent = num(agg.best_candidate_score);
     $('kBestRun').textContent = agg.best_run_id || '-';
     $('kLast').textContent = num(scores.currentCandidate);
-    $('kLastSub').textContent = 'SRC: ' + (scores.source || '-') + ' | BEST: ' + num(st.bestScore);
+    $('kLastSub').textContent = '数据源: ' + (scores.source || '-') + ' | 历史最佳: ' + num(st.bestScore);
 
     var reco = agg.validation_reco_count || {};
     var recos = [];
@@ -657,11 +657,11 @@ HTML = """<!doctype html>
     var maxc = p.max_cycle || Math.max(cur, done, 1);
     $('cycleText').textContent = cur + '/' + maxc;
     $('cycleDone').textContent = String(done);
-    $('cycleState').textContent = p.finished ? 'STATUS: COMPLETED' : 'STATUS: RUNNING';
+    $('cycleState').textContent = p.finished ? '状态: 已完成' : '状态: 运行中';
     $('cycleBar').style.width = Math.max(0, Math.min(100, Math.round(done / Math.max(1,maxc) * 100))) + '%';
 
     var scout = ((s.scout||{}).topCandidates)||[];
-    if(!scout.length) $('boxScout').textContent = 'No scout data available.';
+    if(!scout.length) $('boxScout').textContent = '暂无 Scout 数据。';
     else {
       var lines = [];
       for(var i=0;i<Math.min(12, scout.length);i++){
@@ -702,7 +702,7 @@ HTML = """<!doctype html>
       return tb - ta;
     });
 
-    $('rowHint').textContent = 'Showing ' + FILTERED.length + ' / ' + RUNS.length;
+    $('rowHint').textContent = '正在显示 ' + FILTERED.length + ' / ' + RUNS.length + ' 条记录';
     renderRunTable();
     renderCycleCompare();
     renderGatesHeat();
@@ -741,7 +741,7 @@ HTML = """<!doctype html>
         + '</tr>';
     }
     if(!html){
-      html = '<tr><td colspan="11" class="px-4 py-12 text-gray-400 text-center uppercase tracking-widest text-xs">No matching runs found</td></tr>';
+      html = '<tr><td colspan="11" class="px-4 py-12 text-gray-400 text-center uppercase tracking-widest text-xs">未找到匹配的运行记录</td></tr>';
     }
     $('runTable').innerHTML = html;
 
@@ -753,7 +753,7 @@ HTML = """<!doctype html>
 
   function renderCycleCompare(){
     var items = FILTERED.slice(0, 8);
-    if(!items.length){ $('cycleCompare').innerHTML = '<div class="text-xs text-gray-400 font-mono">No data</div>'; return; }
+    if(!items.length){ $('cycleCompare').innerHTML = '<div class="text-xs text-gray-400 font-mono">暂无数据</div>'; return; }
 
     var maxAbs = 1;
     for(var i=0;i<items.length;i++){
@@ -789,7 +789,7 @@ HTML = """<!doctype html>
 
   function renderGatesHeat(){
     var rows = FILTERED.slice(0, 12);
-    if(!rows.length){ $('gatesHeat').innerHTML = '<div class="text-xs text-gray-400 font-mono">No data</div>'; return; }
+    if(!rows.length){ $('gatesHeat').innerHTML = '<div class="text-xs text-gray-400 font-mono">暂无数据</div>'; return; }
 
     var vals = rows.map(function(r){ return n(r.candidateScore); }).filter(function(x){ return x !== null; });
     var minv = vals.length ? Math.min.apply(null, vals) : 0;
@@ -816,29 +816,29 @@ HTML = """<!doctype html>
   }
 
   function renderRunDiff(){
-    if(!SELECTED){ $('runDiff').textContent = 'Select a run from the list to view difference.'; return; }
+    if(!SELECTED){ $('runDiff').textContent = '请在左侧列表选择一条运行记录。'; return; }
     var arr = sortedRuns(FILTERED.length ? FILTERED : RUNS);
     var idx = -1;
     for(var i=0;i<arr.length;i++) if(arr[i].runId === SELECTED) { idx = i; break; }
-    if(idx < 0){ $('runDiff').textContent = 'Selected run not found in current filter.'; return; }
+    if(idx < 0){ $('runDiff').textContent = '当前筛选条件下找不到选中的记录。'; return; }
 
     var cur = arr[idx];
     var prev = arr[idx+1] || null;
-    if(!prev){ $('runDiff').textContent = 'No previous run to compare against.'; return; }
+    if(!prev){ $('runDiff').textContent = '没有上一条记录可供对比。'; return; }
 
     var dc = (n(cur.candidateScore)!==null && n(prev.candidateScore)!==null) ? (n(cur.candidateScore)-n(prev.candidateScore)) : null;
     var dq = (n(cur.qlibScore)!==null && n(prev.qlibScore)!==null) ? (n(cur.qlibScore)-n(prev.qlibScore)) : null;
     var dp = (n(cur.priceactionScore)!==null && n(prev.priceactionScore)!==null) ? (n(cur.priceactionScore)-n(prev.priceactionScore)) : null;
 
     var lines = [];
-    lines.push('<span class="text-blue-600 font-bold">CUR:</span> ' + (cur.runId || '-'));
-    lines.push('<span class="text-gray-400">PRV:</span> ' + (prev.runId || '-'));
+    lines.push('<span class="text-blue-600 font-bold">当前:</span> ' + (cur.runId || '-'));
+    lines.push('<span class="text-gray-400">上一条:</span> ' + (prev.runId || '-'));
     lines.push('');
     lines.push('CANDIDATE Δ: <span class="font-bold '+dcls(dc)+'">'+delta(dc)+'</span>');
     lines.push('QLIB      Δ: <span class="font-bold '+dcls(dq)+'">'+delta(dq)+'</span>');
     lines.push('PA        Δ: <span class="font-bold '+dcls(dp)+'">'+delta(dp)+'</span>');
     lines.push('');
-    lines.push('VALIDATION:');
+    lines.push('验证 (VALIDATION):');
     lines.push('  ' + (cur.validationReco || 'N/A') + ' <span class="text-gray-400">&lt;-</span> ' + (prev.validationReco || 'N/A'));
     lines.push('');
     var cg = cur.validationGates || {};
@@ -863,20 +863,20 @@ HTML = """<!doctype html>
 
     return [
       'runId:      ' + (r && r.runId || '-'),
-      'status:     ' + (r && r.status || '-'),
-      'source:     ' + (s.source || '-'),
-      'candidate:  ' + num(s.currentCandidate),
-      'prevBest:   ' + num(s.previousBest),
-      'improved:   ' + (s.improved === true),
-      'validation: ' + (e.recommendation || '-'),
-      'gates:      ' + JSON.stringify(e.gates || {}),
-      'seedMethod: ' + (seed.method || '-'),
-      'seedRepo:   ' + (c.repo || '-'),
-      'seedPath:   ' + (c.path || '-'),
-      'promoted:   ' + !!(r && r.promotion && r.promotion.promoted),
-      'deployed:   ' + !!(r && r.deploy && r.deploy.active),
-      'startedAt:  ' + shTime(r && r.startedAt),
-      'finishedAt: ' + shTime(r && r.finishedAt)
+      '状态:       ' + (r && r.status || '-'),
+      '数据源:     ' + (s.source || '-'),
+      'Candidate:  ' + num(s.currentCandidate),
+      '历史最佳:   ' + num(s.previousBest),
+      '是否有提升: ' + (s.improved === true),
+      '验证结果:   ' + (e.recommendation || '-'),
+      'Gates:      ' + JSON.stringify(e.gates || {}),
+      'Seed 方式:  ' + (seed.method || '-'),
+      'Seed 仓库:  ' + (c.repo || '-'),
+      'Seed 路径:  ' + (c.path || '-'),
+      '已晋升:     ' + !!(r && r.promotion && r.promotion.promoted),
+      '已部署:     ' + !!(r && r.deploy && r.deploy.active),
+      '开始时间:   ' + shTime(r && r.startedAt),
+      '完成时间:   ' + shTime(r && r.finishedAt)
     ].join('\\n');
   }
 
@@ -889,9 +889,9 @@ HTML = """<!doctype html>
       var r = d.run || {};
       $('boxMeta').textContent = metaFromRun(r);
       $('boxJson').innerHTML = JSON.stringify(r, null, 2).replace(/"(.*?)":/g, '<span class="text-gray-900 font-semibold">"$1"</span>:').replace(/: "(.*?)"/g, ': <span class="text-emerald-600">"$1"</span>');
-      $('boxLog').textContent = 'Select log type above to load...';
+      $('boxLog').textContent = '请在上方选择日志类型以加载内容...';
     } catch (e) {
-      showErr('Failed to load run details: ' + e.message);
+      showErr('加载详情失败: ' + e.message);
     }
   }
 
@@ -899,9 +899,9 @@ HTML = """<!doctype html>
     if(!SELECTED) return;
     try {
       var d = await fetchJSON('/api/log?runId=' + encodeURIComponent(SELECTED) + '&kind=' + encodeURIComponent(kind) + '&tail=220');
-      $('boxLog').textContent = d.text || '(empty)';
+      $('boxLog').textContent = d.text || '(空)';
     } catch (e) {
-      showErr('Log load failed: ' + e.message);
+      showErr('日志加载失败: ' + e.message);
     }
   }
 
@@ -915,10 +915,10 @@ HTML = """<!doctype html>
         await pickRun(FILTERED[0].runId);
       }
       var j = await fetchJSON('/api/journal?lines=200');
-      $('boxJournal').textContent = j.text || '(empty)';
+      $('boxJournal').textContent = j.text || '(空)';
       clearErr();
     } catch (e) {
-      showErr('Fetch failed: ' + e.message);
+      showErr('获取数据失败: ' + e.message);
     }
   }
 
@@ -930,10 +930,10 @@ HTML = """<!doctype html>
       RUNS = r.runs || RUNS;
       applyFilters();
       var j = await fetchJSON('/api/journal?lines=120');
-      $('boxJournal').textContent = j.text || '(empty)';
+      $('boxJournal').textContent = j.text || '(空)';
       clearErr();
     } catch(e){
-      showErr('Auto-refresh failed: ' + e.message);
+      showErr('自动刷新失败: ' + e.message);
     }
   }
 
