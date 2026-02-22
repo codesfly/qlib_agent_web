@@ -85,7 +85,6 @@ def service_journal(unit: str, lines: int = 200) -> str:
 def parse_cycle_progress(text: str) -> dict[str, Any]:
     lines = text.splitlines()
 
-    # 仅解析“最近一次启动”后的日志，避免历史轮次干扰。
     scope_start = 0
     for i, ln in enumerate(lines):
         if ('Started rd-optimize-qlib.service' in ln) or ('开始持续优化策略' in ln):
@@ -317,163 +316,193 @@ HTML = """<!doctype html>
   <meta name='viewport' content='width=device-width, initial-scale=1'>
   <title>RD Pipeline Dashboard</title>
   <script src='https://cdn.tailwindcss.com'></script>
+  <style>
+    /* 优化暗黑模式滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    
+    /* 移除原生 select 下拉箭头的丑陋底色 */
+    select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1em; padding-right: 2rem; }
+  </style>
 </head>
-<body class='bg-stone-100 text-zinc-800 min-h-screen'>
-  <div class='max-w-[1800px] mx-auto p-4 md:p-6 space-y-4'>
-    <header class='bg-stone-50 border border-stone-200 rounded-xl p-4 shadow-sm'>
-      <div class='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3'>
-        <div>
-          <h1 class='text-2xl md:text-3xl font-bold tracking-tight'>RD Pipeline Dashboard</h1>
-          <p class='text-sm text-zinc-500 mt-1'>Light Theme · Tailwind 官方风格组件</p>
-        </div>
-        <div class='flex flex-wrap items-center gap-2'>
-          <span id='badgeTime' class='inline-flex items-center rounded-md bg-stone-100 px-3 py-1 text-xs font-medium text-zinc-700'>更新时间 -</span>
-          <span id='badgeSvc' class='inline-flex items-center rounded-md bg-stone-100 px-3 py-1 text-xs font-medium text-zinc-700'>服务 -</span>
-          <button id='btnRefresh' type='button' class='rounded-md bg-zinc-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-zinc-600'>刷新</button>
-        </div>
+<body class='bg-slate-950 text-slate-300 min-h-screen font-sans antialiased selection:bg-blue-500/30'>
+  <div class='max-w-[1800px] mx-auto p-4 md:p-6 space-y-5'>
+    
+    <header class='bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg shadow-black/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4'>
+      <div>
+        <h1 class='text-2xl md:text-3xl font-bold tracking-tight text-white'>RD Pipeline Dashboard</h1>
+        <p class='text-sm text-slate-500 mt-1 uppercase tracking-widest font-mono'>Quant & Strategy Optimization Terminal</p>
+      </div>
+      <div class='flex flex-wrap items-center gap-3'>
+        <span id='badgeTime' class='inline-flex items-center rounded bg-slate-800/50 border border-slate-700/50 px-3 py-1 text-xs font-mono text-slate-400'>更新时间 -</span>
+        <span id='badgeSvc' class='inline-flex items-center rounded border px-3 py-1 text-xs font-mono bg-slate-800 border-slate-700 text-slate-400'>服务 -</span>
+        <button id='btnRefresh' type='button' class='rounded bg-blue-600/10 border border-blue-500/30 px-4 py-1.5 text-sm font-mono text-blue-400 hover:bg-blue-600/20 hover:text-blue-300 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50'>REFRESH</button>
       </div>
     </header>
 
-    <div id='errorBox' class='hidden rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700'></div>
+    <div id='errorBox' class='hidden rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-400 font-mono'></div>
 
-    <section class='grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3'>
-      <div class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>总运行数</p>
-        <p id='kRuns' class='mt-1 text-2xl font-bold'>-</p>
-        <p id='kRunsSub' class='text-xs text-zinc-500 mt-1'>-</p>
+    <section class='grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4'>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Total Runs</p>
+        <p id='kRuns' class='mt-2 text-3xl font-bold text-white font-mono'>-</p>
+        <p id='kRunsSub' class='text-xs text-emerald-400/80 mt-1 font-mono'>-</p>
       </div>
-      <div class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>历史最佳 Candidate</p>
-        <p id='kBest' class='mt-1 text-2xl font-bold font-mono'>-</p>
-        <p id='kBestRun' class='text-xs text-zinc-500 mt-1 truncate'>-</p>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Best Candidate</p>
+        <p id='kBest' class='mt-2 text-3xl font-bold text-emerald-400 font-mono'>-</p>
+        <p id='kBestRun' class='text-xs text-slate-500 mt-1 truncate font-mono'>-</p>
       </div>
-      <div class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>最近 Candidate</p>
-        <p id='kLast' class='mt-1 text-2xl font-bold font-mono'>-</p>
-        <p id='kLastSub' class='text-xs text-zinc-500 mt-1 truncate'>-</p>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Latest Cand</p>
+        <p id='kLast' class='mt-2 text-3xl font-bold text-white font-mono'>-</p>
+        <p id='kLastSub' class='text-xs text-slate-500 mt-1 truncate font-mono'>-</p>
       </div>
-      <div class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>Validation 分布</p>
-        <p id='kReco' class='text-xs mt-2 leading-5 text-zinc-700'>-</p>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Validation Dist</p>
+        <p id='kReco' class='text-[11px] mt-3 leading-relaxed text-slate-400 font-mono'>-</p>
       </div>
-      <div class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>Seed Repo Top1</p>
-        <p id='kSeed' class='text-xs mt-2 leading-5 text-zinc-700 break-all'>-</p>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Top Seed Repo</p>
+        <p id='kSeed' class='text-[11px] mt-3 leading-relaxed text-slate-400 break-all font-mono'>-</p>
       </div>
-      <div class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>Cycle 进度</p>
-        <p class='mt-2 text-sm'><span id='cycleText'>-/-</span> · 完成 <span id='cycleDone'>-</span></p>
-        <div class='mt-2 h-2.5 w-full rounded-full bg-stone-200 overflow-hidden'>
-          <div id='cycleBar' class='h-2.5 rounded-full bg-zinc-600' style='width:0%'></div>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors flex flex-col justify-between'>
+        <div>
+          <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Cycle Progress</p>
+          <p class='mt-2 text-sm font-mono text-slate-300'><span id='cycleText'>-/-</span> · Done: <span id='cycleDone'>-</span></p>
         </div>
-        <p id='cycleState' class='text-xs text-zinc-500 mt-2'>-</p>
+        <div class='mt-3 w-full'>
+          <div class='h-1.5 w-full rounded-full bg-slate-800 overflow-hidden'>
+            <div id='cycleBar' class='h-1.5 rounded-full bg-blue-500' style='width:0%'></div>
+          </div>
+          <p id='cycleState' class='text-[10px] text-slate-500 mt-2 font-mono uppercase tracking-wide'>-</p>
+        </div>
       </div>
     </section>
 
-    <section class='grid grid-cols-1 md:grid-cols-4 gap-3'>
-      <div class='bg-white border border-stone-200 rounded-xl p-3 shadow-sm md:col-span-2'>
+    <section class='grid grid-cols-1 md:grid-cols-4 gap-4'>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 md:col-span-2 relative overflow-hidden'>
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
         <div class='flex items-center justify-between'>
-          <p class='text-xs text-zinc-500'>当前活跃迭代</p>
-          <span id='liveBadge' class='inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium border-stone-200 bg-stone-100 text-zinc-700'>idle</span>
+          <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Active Iteration</p>
+          <span id='liveBadge' class='inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-slate-700 bg-slate-800 text-slate-400'>idle</span>
         </div>
-        <p class='mt-1 text-lg font-semibold font-mono' id='liveRun'>-</p>
-        <p class='text-sm mt-1'>Iter: <span id='liveIter'>-/-</span> · Done: <span id='liveDone'>-</span> · stage: <span id='liveStage'>-</span></p>
-        <p class='text-xs text-zinc-500 mt-2 break-all' id='liveLine'>-</p>
+        <p class='mt-2 text-xl font-bold text-white font-mono' id='liveRun'>-</p>
+        <p class='text-sm mt-1 text-slate-400 font-mono'>Iter: <span id='liveIter' class='text-slate-200'>-/-</span> · Done: <span id='liveDone' class='text-slate-200'>-</span> · Stage: <span id='liveStage' class='text-blue-400'>-</span></p>
+        <p class='text-[11px] text-slate-500 mt-3 break-all font-mono border-t border-slate-800 pt-2' id='liveLine'>-</p>
       </div>
-      <div class='bg-white border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>本轮分数趋势</p>
-        <p class='mt-1 text-2xl font-bold font-mono' id='liveScore'>-</p>
-        <p class='text-xs text-zinc-500 mt-1'>最近完成迭代 score</p>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Iteration Score</p>
+        <p class='mt-2 text-3xl font-bold text-white font-mono' id='liveScore'>-</p>
+        <p class='text-[10px] text-slate-500 mt-2 uppercase tracking-wide'>Last completed score</p>
       </div>
-      <div class='bg-white border border-stone-200 rounded-xl p-3 shadow-sm'>
-        <p class='text-xs text-zinc-500'>刷新节奏</p>
-        <p class='mt-1 text-2xl font-bold font-mono'>12s</p>
-        <p class='text-xs text-zinc-500 mt-1'>自动刷新开启时</p>
+      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
+        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Refresh Rate</p>
+        <p class='mt-2 text-3xl font-bold text-slate-300 font-mono'>12s</p>
+        <p class='text-[10px] text-slate-500 mt-2 uppercase tracking-wide'>Auto-refresh enabled</p>
       </div>
     </section>
 
-    <main class='grid grid-cols-1 xl:grid-cols-12 gap-4'>
-      <section class='xl:col-span-8 bg-white border border-stone-200 rounded-xl shadow-sm'>
-        <div class='p-3 border-b border-stone-200 space-y-2'>
-          <div class='grid grid-cols-1 lg:grid-cols-12 gap-2'>
-            <input id='fQuery' type='text' class='lg:col-span-5 block w-full rounded-md border-stone-300 shadow-sm text-sm focus:focus:border-zinc-500 focus:ring-zinc-500' placeholder='搜索 runId / seedRepo / seedPath / validation'>
-            <select id='fStatus' class='lg:col-span-2 block w-full rounded-md border-stone-300 shadow-sm text-sm focus:focus:border-zinc-500 focus:ring-zinc-500'>
-              <option value='all'>状态: 全部</option><option value='ok'>ok</option><option value='error'>error</option><option value='unknown'>unknown</option>
+    <main class='grid grid-cols-1 xl:grid-cols-12 gap-5'>
+      <section class='xl:col-span-8 bg-slate-900 border border-slate-800 rounded-xl shadow-lg shadow-black/20 flex flex-col h-[760px]'>
+        
+        <div class='p-4 border-b border-slate-800 space-y-3 bg-slate-900 rounded-t-xl z-10'>
+          <div class='grid grid-cols-1 lg:grid-cols-12 gap-3'>
+            <input id='fQuery' type='text' class='lg:col-span-5 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-600 font-mono transition-colors' placeholder='Search runId / repo / path...'>
+            <select id='fStatus' class='lg:col-span-2 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono transition-colors'>
+              <option value='all'>Status: All</option><option value='ok'>OK</option><option value='error'>Error</option><option value='unknown'>Unknown</option>
             </select>
-            <select id='fReco' class='lg:col-span-2 block w-full rounded-md border-stone-300 shadow-sm text-sm focus:focus:border-zinc-500 focus:ring-zinc-500'>
-              <option value='all'>验证: 全部</option><option value='GO_DRY_RUN'>GO_DRY_RUN</option><option value='NEEDS_MORE_ITERATION'>NEEDS_MORE_ITERATION</option><option value='N/A'>N/A</option>
+            <select id='fReco' class='lg:col-span-2 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono transition-colors'>
+              <option value='all'>Valid: All</option><option value='GO_DRY_RUN'>GO_DRY_RUN</option><option value='NEEDS_MORE_ITERATION'>NEEDS_MORE</option><option value='N/A'>N/A</option>
             </select>
-            <select id='fSort' class='lg:col-span-3 block w-full rounded-md border-stone-300 shadow-sm text-sm focus:focus:border-zinc-500 focus:ring-zinc-500'>
-              <option value='time_desc'>时间 ↓</option><option value='time_asc'>时间 ↑</option><option value='score_desc'>分数 ↓</option><option value='score_asc'>分数 ↑</option>
+            <select id='fSort' class='lg:col-span-3 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono transition-colors'>
+              <option value='time_desc'>Time (Newest)</option><option value='time_asc'>Time (Oldest)</option><option value='score_desc'>Score (High)</option><option value='score_asc'>Score (Low)</option>
             </select>
           </div>
-          <div class='flex flex-wrap items-center gap-4 text-xs text-zinc-600'>
-            <label class='inline-flex items-center gap-2'><input id='fImp' type='checkbox' class='h-4 w-4 rounded border-stone-300 text-zinc-700 focus:ring-zinc-500'>仅 improved=true</label>
-            <label class='inline-flex items-center gap-2'><input id='fAuto' type='checkbox' class='h-4 w-4 rounded border-stone-300 text-zinc-700 focus:ring-zinc-500' checked>自动刷新</label>
-            <span id='rowHint' class='text-zinc-500'>-</span>
+          <div class='flex flex-wrap items-center gap-5 text-xs text-slate-400 font-mono'>
+            <label class='inline-flex items-center gap-2 cursor-pointer hover:text-slate-200 transition-colors'>
+              <input id='fImp' type='checkbox' class='h-4 w-4 rounded bg-slate-950 border-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900'> Only Improved
+            </label>
+            <label class='inline-flex items-center gap-2 cursor-pointer hover:text-slate-200 transition-colors'>
+              <input id='fAuto' type='checkbox' class='h-4 w-4 rounded bg-slate-950 border-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900' checked> Auto Refresh
+            </label>
+            <span id='rowHint' class='text-slate-500 ml-auto'>-</span>
           </div>
         </div>
 
-        <div class='overflow-auto max-h-[680px]'>
-          <table class='min-w-[1280px] w-full divide-y divide-stone-200 text-xs'>
-            <thead class='bg-stone-100 sticky top-0'>
-              <tr class='[&>th]:px-3 [&>th]:py-2 [&>th]:text-left [&>th]:font-semibold [&>th]:text-zinc-600'>
-                <th>runId</th><th>status</th><th>source</th><th>candidate</th><th>improved</th><th>validation</th><th>seedRepo</th><th>seedPath</th><th>promote</th><th>deploy</th><th>finishedAt</th>
+        <div class='flex-1 overflow-auto p-1'>
+          <table class='min-w-[1280px] w-full text-left text-xs whitespace-nowrap'>
+            <thead class='sticky top-0 z-20'>
+              <tr class='bg-slate-800/95 backdrop-blur-sm text-slate-400 uppercase tracking-wider text-[10px]'>
+                <th class='px-4 py-3 font-semibold rounded-tl'>runId</th>
+                <th class='px-3 py-3 font-semibold'>Status</th>
+                <th class='px-3 py-3 font-semibold'>Source</th>
+                <th class='px-3 py-3 font-semibold text-right'>Score</th>
+                <th class='px-3 py-3 font-semibold text-center'>Imp</th>
+                <th class='px-3 py-3 font-semibold'>Validation</th>
+                <th class='px-3 py-3 font-semibold'>Seed Repo</th>
+                <th class='px-3 py-3 font-semibold'>Seed Path</th>
+                <th class='px-3 py-3 font-semibold text-center'>Pro</th>
+                <th class='px-3 py-3 font-semibold text-center'>Dep</th>
+                <th class='px-4 py-3 font-semibold rounded-tr text-right'>Finished At</th>
               </tr>
             </thead>
-            <tbody id='runTable' class='divide-y divide-stone-100 bg-white [&>tr>td]:px-3 [&>tr>td]:py-2'></tbody>
+            <tbody id='runTable' class='font-mono text-[11px] divide-y divide-slate-800/50'></tbody>
           </table>
         </div>
       </section>
 
-      <aside class='xl:col-span-4 space-y-4'>
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <h3 class='text-sm font-semibold text-zinc-800 mb-2'>Cycle 对比（最近 8 条）</h3>
+      <aside class='xl:col-span-4 space-y-4 h-[760px] overflow-y-auto pr-1'>
+        
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
+          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cycle Compare (Last 8)</h3>
           <div id='cycleCompare' class='space-y-2'></div>
         </section>
 
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <h3 class='text-sm font-semibold text-zinc-800 mb-2'>Gates 热力色块（最近 12 条）</h3>
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
+          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Gates Heatmap (Last 12)</h3>
           <div id='gatesHeat' class='space-y-1 text-[11px]'></div>
         </section>
 
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <h3 class='text-sm font-semibold text-zinc-800 mb-2'>Run Diff（当前 vs 上一条）</h3>
-          <pre id='runDiff' class='rounded-md bg-stone-100 border border-stone-200 p-2 text-[11px] max-h-44 overflow-auto'>请选择左侧 run</pre>
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
+          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Run Diff (Selected vs Prev)</h3>
+          <pre id='runDiff' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 max-h-48 overflow-auto leading-relaxed'>Select a run on the left</pre>
         </section>
 
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <div class='flex items-center justify-between mb-2'>
-            <h3 class='text-sm font-semibold text-zinc-800'>Run 详情</h3>
-            <div class='inline-flex rounded-md shadow-sm'>
-              <button class='tabBtn relative inline-flex items-center rounded-l-md px-2 py-1 text-xs font-medium bg-zinc-700 text-white' data-tab='meta'>摘要</button>
-              <button class='tabBtn relative -ml-px inline-flex items-center rounded-r-md px-2 py-1 text-xs font-medium bg-white border border-stone-300 text-zinc-700' data-tab='json'>JSON</button>
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 flex flex-col'>
+          <div class='flex items-center justify-between mb-3'>
+            <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Run Details</h3>
+            <div class='inline-flex rounded bg-slate-950 p-1 border border-slate-800'>
+              <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors' data-tab='meta'>Meta</button>
+              <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors' data-tab='json'>JSON</button>
             </div>
           </div>
-          <pre id='boxMeta' class='rounded-md bg-stone-100 border border-stone-200 p-2 text-[11px] max-h-56 overflow-auto'>请选择左侧 run</pre>
-          <pre id='boxJson' class='hidden rounded-md bg-stone-100 border border-stone-200 p-2 text-[11px] max-h-56 overflow-auto'></pre>
+          <pre id='boxMeta' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 h-56 overflow-auto leading-relaxed'>Select a run on the left</pre>
+          <pre id='boxJson' class='hidden rounded-lg bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 h-56 overflow-auto leading-relaxed'></pre>
         </section>
 
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <div class='flex items-center justify-between mb-2'>
-            <h3 class='text-sm font-semibold text-zinc-800'>日志预览</h3>
-            <div class='inline-flex rounded-md shadow-sm'>
-              <button class='logBtn relative inline-flex items-center rounded-l-md px-2 py-1 text-xs font-medium bg-white border border-stone-300 text-zinc-700' data-kind='iterate'>iterate</button>
-              <button class='logBtn relative -ml-px inline-flex items-center px-2 py-1 text-xs font-medium bg-white border border-stone-300 text-zinc-700' data-kind='bridge'>bridge</button>
-              <button class='logBtn relative -ml-px inline-flex items-center rounded-r-md px-2 py-1 text-xs font-medium bg-white border border-stone-300 text-zinc-700' data-kind='validation'>validation</button>
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 flex flex-col'>
+          <div class='flex flex-wrap items-center justify-between mb-3 gap-2'>
+            <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Logs Preview</h3>
+            <div class='inline-flex rounded bg-slate-950 p-1 border border-slate-800'>
+              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors' data-kind='iterate'>Iterate</button>
+              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors' data-kind='bridge'>Bridge</button>
+              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors' data-kind='validation'>Validation</button>
             </div>
           </div>
-          <pre id='boxLog' class='rounded-md bg-stone-100 border border-stone-200 p-2 text-[11px] max-h-56 overflow-auto'>点击上方按钮加载</pre>
+          <pre id='boxLog' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-400 h-56 overflow-auto leading-relaxed'>Click a button above to load</pre>
         </section>
 
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <h3 class='text-sm font-semibold text-zinc-800 mb-2'>Scout Top</h3>
-          <pre id='boxScout' class='rounded-md bg-stone-100 border border-stone-200 p-2 text-[11px] max-h-48 overflow-auto'>loading...</pre>
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
+          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Scout Top</h3>
+          <pre id='boxScout' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-400 max-h-48 overflow-auto leading-relaxed'>Loading...</pre>
         </section>
 
-        <section class='bg-stone-50 border border-stone-200 rounded-xl p-3 shadow-sm'>
-          <h3 class='text-sm font-semibold text-zinc-800 mb-2'>Service Journal</h3>
-          <pre id='boxJournal' class='rounded-md bg-stone-100 border border-stone-200 p-2 text-[11px] max-h-64 overflow-auto'>loading...</pre>
+        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
+          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> Service Journal</h3>
+          <pre id='boxJournal' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-400 h-64 overflow-auto leading-relaxed'>Loading...</pre>
         </section>
       </aside>
     </main>
@@ -507,26 +536,30 @@ HTML = """<!doctype html>
     var s = v > 0 ? '+' : '';
     return s + num(v);
   }
+  
+  // 颜色系统：绿涨红跌
   function dcls(v){
-    if(v === null || v === undefined || isNaN(v)) return 'text-zinc-500';
-    return v >= 0 ? 'text-emerald-600' : 'text-rose-600';
+    if(v === null || v === undefined || isNaN(v)) return 'text-slate-500';
+    return v >= 0 ? 'text-emerald-400' : 'text-rose-400';
   }
-  function badge(text, cls){ return '<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium '+cls+'">'+esc(text)+'</span>'; }
+  function badge(text, cls){ return '<span class="inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-widest font-semibold '+cls+'">'+esc(text)+'</span>'; }
   function gateBadge(v){
-    if(v === true) return badge('PASS','border-emerald-200 bg-emerald-50 text-emerald-700');
-    if(v === false) return badge('FAIL','border-rose-200 bg-rose-50 text-rose-700');
-    return badge('N/A','border-stone-200 bg-stone-100 text-zinc-600');
+    if(v === true) return badge('PASS','border-emerald-500/30 bg-emerald-500/10 text-emerald-400');
+    if(v === false) return badge('FAIL','border-rose-500/30 bg-rose-500/10 text-rose-400');
+    return badge('N/A','border-slate-700 bg-slate-800 text-slate-400');
   }
+  
+  // 暗黑热力图色块
   function heatClass(v, minv, maxv){
     var x = n(v);
-    if(x === null) return 'bg-stone-100 text-zinc-700';
+    if(x === null) return 'bg-slate-950 text-slate-600 border-slate-800';
     var span = (maxv - minv) || 1;
     var t = (x - minv) / span;
-    if(t < 0.2) return 'bg-rose-100 text-rose-700';
-    if(t < 0.4) return 'bg-amber-100 text-amber-700';
-    if(t < 0.6) return 'bg-yellow-100 text-yellow-700';
-    if(t < 0.8) return 'bg-lime-100 text-lime-700';
-    return 'bg-emerald-100 text-emerald-700';
+    if(t < 0.2) return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+    if(t < 0.4) return 'bg-orange-500/10 text-orange-400 border-orange-500/20';
+    if(t < 0.6) return 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20';
+    if(t < 0.8) return 'bg-lime-500/10 text-lime-400 border-lime-500/20';
+    return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
   }
 
   function showErr(msg){ $('errorBox').classList.remove('hidden'); $('errorBox').textContent = msg; }
@@ -536,7 +569,7 @@ HTML = """<!doctype html>
     var r = await fetch(url, {cache: 'no-store'});
     var t = await r.text();
     try { return JSON.parse(t); }
-    catch(e){ throw new Error('JSON 解析失败: ' + e.message + ' @ ' + url + '\\n' + t.slice(0,220)); }
+    catch(e){ throw new Error('JSON Parsing Failed: ' + e.message + ' @ ' + url + '\\n' + t.slice(0,220)); }
   }
 
   function sortedRuns(arr){
@@ -548,7 +581,7 @@ HTML = """<!doctype html>
   }
 
   function renderStatus(s){
-    $('badgeTime').textContent = '更新时间 ' + (s.time || '-');
+    $('badgeTime').textContent = 'UPDATED ' + ((s.time || '-').split('T')[1]?.split('.')[0] || '-');
 
     var live = s.live || {};
     $('liveRun').textContent = live.runId || '-';
@@ -560,18 +593,18 @@ HTML = """<!doctype html>
 
     if (live.active) {
       $('liveBadge').textContent = 'running';
-      $('liveBadge').className = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium border-emerald-200 bg-emerald-50 text-emerald-700';
+      $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]';
     } else {
       $('liveBadge').textContent = 'idle';
-      $('liveBadge').className = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium border-stone-200 bg-stone-100 text-zinc-700';
+      $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-slate-700 bg-slate-800 text-slate-500';
     }
 
     var svc = ((s.services||{}).rd_optimize_qlib)||{};
     var ok = svc.ActiveState === 'active' || (svc.ActiveState === 'inactive' && svc.Result === 'success');
-    $('badgeSvc').textContent = 'rd-optimize-qlib ' + (ok ? '正常' : '异常');
-    $('badgeSvc').className = 'inline-flex items-center rounded-md px-3 py-1 text-xs font-medium ' + (ok
-      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-      : 'bg-rose-50 text-rose-700 border border-rose-200');
+    $('badgeSvc').textContent = 'RD-LOOP: ' + (ok ? 'OK' : 'ERR');
+    $('badgeSvc').className = 'inline-flex items-center rounded border px-3 py-1 text-xs font-mono ' + (ok
+      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+      : 'bg-rose-500/10 text-rose-400 border-rose-500/30');
 
     var agg = (((s.continuous||{}).aggregates)||{});
     var st = (((s.continuous||{}).state)||{});
@@ -579,16 +612,16 @@ HTML = """<!doctype html>
     var scores = ls.scores || {};
 
     $('kRuns').textContent = agg.count || 0;
-    $('kRunsSub').textContent = 'improved: ' + (agg.improved_count || 0);
+    $('kRunsSub').textContent = 'IMPROVED: ' + (agg.improved_count || 0);
     $('kBest').textContent = num(agg.best_candidate_score);
     $('kBestRun').textContent = agg.best_run_id || '-';
     $('kLast').textContent = num(scores.currentCandidate);
-    $('kLastSub').textContent = 'source=' + (scores.source || '-') + ' | state.best=' + num(st.bestScore);
+    $('kLastSub').textContent = 'SRC: ' + (scores.source || '-') + ' | BEST: ' + num(st.bestScore);
 
     var reco = agg.validation_reco_count || {};
     var recos = [];
     for (var k in reco){ recos.push(k + ':' + reco[k]); }
-    $('kReco').textContent = recos.join(' | ') || '-';
+    $('kReco').textContent = recos.join('  |  ') || '-';
 
     var topSeed = (agg.seed_repo_top || [])[0];
     $('kSeed').textContent = topSeed ? (topSeed[0] + ' (' + topSeed[1] + ')') : '-';
@@ -599,16 +632,16 @@ HTML = """<!doctype html>
     var maxc = p.max_cycle || Math.max(cur, done, 1);
     $('cycleText').textContent = cur + '/' + maxc;
     $('cycleDone').textContent = String(done);
-    $('cycleState').textContent = p.finished ? '状态: 已完成' : '状态: 运行中';
+    $('cycleState').textContent = p.finished ? 'STATUS: COMPLETED' : 'STATUS: RUNNING';
     $('cycleBar').style.width = Math.max(0, Math.min(100, Math.round(done / Math.max(1,maxc) * 100))) + '%';
 
     var scout = ((s.scout||{}).topCandidates)||[];
-    if(!scout.length) $('boxScout').textContent = '暂无 scout 数据';
+    if(!scout.length) $('boxScout').textContent = 'No scout data available.';
     else {
       var lines = [];
       for(var i=0;i<Math.min(12, scout.length);i++){
         var x = scout[i];
-        lines.push((i+1)+'. score=' + x.score + ' | ' + x.repo + ' :: ' + x.path);
+        lines.push((i+1)+'. ['+ x.score +']  ' + x.repo + ' :: ' + x.path);
       }
       $('boxScout').textContent = lines.join('\\n');
     }
@@ -644,7 +677,7 @@ HTML = """<!doctype html>
       return tb - ta;
     });
 
-    $('rowHint').textContent = '显示 ' + FILTERED.length + ' / ' + RUNS.length + ' 条';
+    $('rowHint').textContent = 'Showing ' + FILTERED.length + ' / ' + RUNS.length;
     renderRunTable();
     renderCycleCompare();
     renderGatesHeat();
@@ -655,33 +688,35 @@ HTML = """<!doctype html>
     var html = '';
     for(var i=0;i<FILTERED.length;i++){
       var r = FILTERED[i];
-      var active = SELECTED === r.runId ? 'bg-stone-200' : 'hover:bg-stone-100';
+      var active = SELECTED === r.runId ? 'bg-blue-500/10 border-l-2 border-l-blue-500' : 'hover:bg-slate-800/50 border-l-2 border-l-transparent cursor-pointer';
+      
       var stBadge = r.status === 'ok'
-        ? badge('ok','border-emerald-200 bg-emerald-50 text-emerald-700')
-        : badge(r.status || 'unknown','border-rose-200 bg-rose-50 text-rose-700');
+        ? badge('OK','border-emerald-500/30 bg-emerald-500/10 text-emerald-400')
+        : badge(r.status || 'UNK','border-rose-500/30 bg-rose-500/10 text-rose-400');
+      
       var vr = r.validationReco || 'N/A';
       var vrBadge = vr === 'GO_DRY_RUN'
-        ? badge(vr,'border-emerald-200 bg-emerald-50 text-emerald-700')
+        ? badge(vr,'border-emerald-500/30 bg-emerald-500/10 text-emerald-400')
         : (vr === 'NEEDS_MORE_ITERATION'
-            ? badge(vr,'border-amber-200 bg-amber-50 text-amber-700')
-            : badge(vr,'border-stone-200 bg-stone-100 text-zinc-700'));
+            ? badge('NEEDS_MORE','border-amber-500/30 bg-amber-500/10 text-amber-400')
+            : badge(vr,'border-slate-700 bg-slate-800 text-slate-400'));
 
-      html += '<tr class="'+active+'" data-run="'+esc(r.runId)+'">'
-        + '<td class="font-mono text-[11px]">'+esc(r.runId)+'</td>'
-        + '<td>'+stBadge+'</td>'
-        + '<td>'+esc(r.scoreSource || '-')+'</td>'
-        + '<td class="font-mono">'+esc(num(r.candidateScore))+'</td>'
-        + '<td>'+(r.improved===true?badge('Yes','border-emerald-200 bg-emerald-50 text-emerald-700'):badge('No','border-rose-200 bg-rose-50 text-rose-700'))+'</td>'
-        + '<td>'+vrBadge+'</td>'
-        + '<td class="font-mono">'+esc(r.seedRepo || '-')+'</td>'
-        + '<td class="font-mono">'+esc(r.seedPath || '-')+'</td>'
-        + '<td>'+(r.promoted===true?'Yes':'No')+'</td>'
-        + '<td>'+(r.deployed===true?'Yes':'No')+'</td>'
-        + '<td class="font-mono text-[11px]">'+esc(r.finishedAt || '-')+'</td>'
+      html += '<tr class="transition-colors group '+active+'" data-run="'+esc(r.runId)+'">'
+        + '<td class="px-4 py-2.5 text-slate-300">'+esc(shortRun(r.runId))+'</td>'
+        + '<td class="px-3 py-2.5">'+stBadge+'</td>'
+        + '<td class="px-3 py-2.5 text-slate-400 truncate max-w-[80px]">'+esc(r.scoreSource || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-right font-bold '+(r.candidateScore>0?'text-emerald-400':'text-slate-300')+'">'+esc(num(r.candidateScore))+'</td>'
+        + '<td class="px-3 py-2.5 text-center">'+(r.improved===true?'<span class="text-emerald-400">●</span>':'<span class="text-slate-600">○</span>')+'</td>'
+        + '<td class="px-3 py-2.5">'+vrBadge+'</td>'
+        + '<td class="px-3 py-2.5 text-slate-300 truncate max-w-[120px] group-hover:text-white" title="'+esc(r.seedRepo)+'">'+esc(r.seedRepo || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-slate-400 truncate max-w-[100px]" title="'+esc(r.seedPath)+'">'+esc(r.seedPath || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-center">'+(r.promoted===true?'<span class="text-emerald-400">Y</span>':'<span class="text-slate-600">-</span>')+'</td>'
+        + '<td class="px-3 py-2.5 text-center">'+(r.deployed===true?'<span class="text-blue-400">Y</span>':'<span class="text-slate-600">-</span>')+'</td>'
+        + '<td class="px-4 py-2.5 text-right text-slate-500 text-[10px]">'+(esc(r.finishedAt || '-').split('T')[1]?.split('.')[0] || '-')+'</td>'
         + '</tr>';
     }
     if(!html){
-      html = '<tr><td colspan="11" class="px-3 py-8 text-zinc-500 text-center">无匹配数据（请调整筛选条件）</td></tr>';
+      html = '<tr><td colspan="11" class="px-4 py-12 text-slate-500 text-center uppercase tracking-widest text-xs">No matching runs found</td></tr>';
     }
     $('runTable').innerHTML = html;
 
@@ -693,7 +728,7 @@ HTML = """<!doctype html>
 
   function renderCycleCompare(){
     var items = FILTERED.slice(0, 8);
-    if(!items.length){ $('cycleCompare').innerHTML = '<div class="text-xs text-zinc-500">暂无数据</div>'; return; }
+    if(!items.length){ $('cycleCompare').innerHTML = '<div class="text-xs text-slate-500 font-mono">No data</div>'; return; }
 
     var maxAbs = 1;
     for(var i=0;i<items.length;i++){
@@ -711,17 +746,17 @@ HTML = """<!doctype html>
       var gates = r.validationGates || {};
       var w = Math.max(4, Math.round((Math.abs(c||0) / maxAbs) * 100));
 
-      html += '<div class="rounded-lg border border-stone-200 bg-stone-100 p-2">'
-        + '<div class="flex items-center justify-between text-[11px]">'
-        + '<span class="font-mono text-zinc-700">#'+esc(shortRun(r.runId))+'</span>'
-        + '<span class="font-mono '+dcls(d)+'">Δ '+esc(delta(d))+'</span>'
+      html += '<div class="rounded-lg border border-slate-800/60 bg-slate-950 p-3 hover:border-slate-700 transition-colors">'
+        + '<div class="flex items-center justify-between text-[11px] font-mono">'
+        + '<span class="text-slate-400">#'+esc(shortRun(r.runId))+'</span>'
+        + '<span class="'+dcls(d)+'">Δ '+esc(delta(d))+'</span>'
         + '</div>'
-        + '<div class="mt-1 flex items-center justify-between text-xs">'
-        + '<span class="font-mono">cand '+esc(num(c))+'</span>'
-        + '<span class="font-mono text-zinc-500">qlib '+esc(num(r.qlibScore))+' · pa '+esc(num(r.priceactionScore))+'</span>'
+        + '<div class="mt-2 flex items-center justify-between text-xs font-mono">'
+        + '<span class="text-slate-200">cand: '+esc(num(c))+'</span>'
+        + '<span class="text-slate-500">qlib: '+esc(num(r.qlibScore))+' · pa: '+esc(num(r.priceactionScore))+'</span>'
         + '</div>'
-        + '<div class="mt-1 h-2 w-full rounded-full bg-stone-200 overflow-hidden"><div class="h-2 rounded-full bg-zinc-700" style="width:'+w+'%"></div></div>'
-        + '<div class="mt-2 flex gap-1">'+gateBadge(gates.qlib)+' '+gateBadge(gates.pa_quality)+'</div>'
+        + '<div class="mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"><div class="h-1.5 rounded-full bg-blue-500/80" style="width:'+w+'%"></div></div>'
+        + '<div class="mt-3 flex gap-2">'+gateBadge(gates.qlib)+' '+gateBadge(gates.pa_quality)+'</div>'
         + '</div>';
     }
     $('cycleCompare').innerHTML = html;
@@ -729,69 +764,69 @@ HTML = """<!doctype html>
 
   function renderGatesHeat(){
     var rows = FILTERED.slice(0, 12);
-    if(!rows.length){ $('gatesHeat').innerHTML = '<div class="text-xs text-zinc-500">暂无数据</div>'; return; }
+    if(!rows.length){ $('gatesHeat').innerHTML = '<div class="text-xs text-slate-500 font-mono">No data</div>'; return; }
 
     var vals = rows.map(function(r){ return n(r.candidateScore); }).filter(function(x){ return x !== null; });
     var minv = vals.length ? Math.min.apply(null, vals) : 0;
     var maxv = vals.length ? Math.max.apply(null, vals) : 1;
 
-    var html = '<div class="grid grid-cols-[80px_1fr_62px_62px] gap-1 text-zinc-600 mb-1">'
-      + '<div class="px-2 py-1">run</div><div class="px-2 py-1">candidate</div><div class="px-2 py-1">qlib</div><div class="px-2 py-1">pa</div></div>';
+    var html = '<div class="grid grid-cols-[60px_1fr_45px_45px] gap-1.5 text-slate-500 font-semibold uppercase tracking-widest text-[9px] mb-2 px-1">'
+      + '<div>RUN</div><div>CANDIDATE</div><div class="text-center">QLIB</div><div class="text-center">PA</div></div>';
 
     for(var i=0;i<rows.length;i++){
       var r = rows[i];
       var g = r.validationGates || {};
-      var qcls = g.qlib === true ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : (g.qlib === false ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-stone-100 border-stone-200 text-zinc-600');
-      var pcls = g.pa_quality === true ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : (g.pa_quality === false ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-stone-100 border-stone-200 text-zinc-600');
+      var qcls = g.qlib === true ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : (g.qlib === false ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' : 'bg-slate-800 border-slate-700 text-slate-500');
+      var pcls = g.pa_quality === true ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : (g.pa_quality === false ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' : 'bg-slate-800 border-slate-700 text-slate-500');
       var hcls = heatClass(r.candidateScore, minv, maxv);
-      html += '<div class="grid grid-cols-[80px_1fr_62px_62px] gap-1">'
-        + '<div class="px-2 py-1 rounded-md bg-stone-100 border border-stone-200 font-mono">'+esc(shortRun(r.runId))+'</div>'
-        + '<div class="px-2 py-1 rounded-md border border-stone-200 font-mono '+hcls+'">'+esc(num(r.candidateScore))+'</div>'
-        + '<div class="px-2 py-1 rounded-md border text-center '+qcls+'">'+(g.qlib===true?'✓':(g.qlib===false?'✕':'·'))+'</div>'
-        + '<div class="px-2 py-1 rounded-md border text-center '+pcls+'">'+(g.pa_quality===true?'✓':(g.pa_quality===false?'✕':'·'))+'</div>'
+      
+      html += '<div class="grid grid-cols-[60px_1fr_45px_45px] gap-1.5 font-mono text-[10px]">'
+        + '<div class="px-1.5 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400 truncate">'+esc(shortRun(r.runId))+'</div>'
+        + '<div class="px-2 py-1 rounded border '+hcls+' text-right font-bold">'+esc(num(r.candidateScore))+'</div>'
+        + '<div class="px-1 py-1 rounded border text-center '+qcls+'">'+(g.qlib===true?'✓':(g.qlib===false?'✕':'·'))+'</div>'
+        + '<div class="px-1 py-1 rounded border text-center '+pcls+'">'+(g.pa_quality===true?'✓':(g.pa_quality===false?'✕':'·'))+'</div>'
         + '</div>';
     }
     $('gatesHeat').innerHTML = html;
   }
 
   function renderRunDiff(){
-    if(!SELECTED){ $('runDiff').textContent = '请选择左侧 run'; return; }
+    if(!SELECTED){ $('runDiff').textContent = 'Select a run from the list to view difference.'; return; }
     var arr = sortedRuns(FILTERED.length ? FILTERED : RUNS);
     var idx = -1;
     for(var i=0;i<arr.length;i++) if(arr[i].runId === SELECTED) { idx = i; break; }
-    if(idx < 0){ $('runDiff').textContent = '当前选择不在列表中'; return; }
+    if(idx < 0){ $('runDiff').textContent = 'Selected run not found in current filter.'; return; }
 
     var cur = arr[idx];
     var prev = arr[idx+1] || null;
-    if(!prev){ $('runDiff').textContent = '没有上一条可对比'; return; }
+    if(!prev){ $('runDiff').textContent = 'No previous run to compare against.'; return; }
 
     var dc = (n(cur.candidateScore)!==null && n(prev.candidateScore)!==null) ? (n(cur.candidateScore)-n(prev.candidateScore)) : null;
     var dq = (n(cur.qlibScore)!==null && n(prev.qlibScore)!==null) ? (n(cur.qlibScore)-n(prev.qlibScore)) : null;
     var dp = (n(cur.priceactionScore)!==null && n(prev.priceactionScore)!==null) ? (n(cur.priceactionScore)-n(prev.priceactionScore)) : null;
 
     var lines = [];
-    lines.push('current:  ' + (cur.runId || '-'));
-    lines.push('baseline: ' + (prev.runId || '-'));
+    lines.push('<span class="text-blue-400">CUR:</span> ' + (cur.runId || '-'));
+    lines.push('<span class="text-slate-500">PRV:</span> ' + (prev.runId || '-'));
     lines.push('');
-    lines.push('candidate Δ: ' + delta(dc));
-    lines.push('qlib      Δ: ' + delta(dq));
-    lines.push('pa        Δ: ' + delta(dp));
+    lines.push('CANDIDATE Δ: <span class="'+dcls(dc)+'">'+delta(dc)+'</span>');
+    lines.push('QLIB      Δ: <span class="'+dcls(dq)+'">'+delta(dq)+'</span>');
+    lines.push('PA        Δ: <span class="'+dcls(dp)+'">'+delta(dp)+'</span>');
     lines.push('');
-    lines.push('validation: ' + (cur.validationReco || 'N/A') + '  <-  ' + (prev.validationReco || 'N/A'));
-
+    lines.push('VALIDATION:');
+    lines.push('  ' + (cur.validationReco || 'N/A') + ' <span class="text-slate-500">&lt;-</span> ' + (prev.validationReco || 'N/A'));
+    lines.push('');
     var cg = cur.validationGates || {};
     var pg = prev.validationGates || {};
-    lines.push('gates.qlib: ' + String(cg.qlib) + ' <- ' + String(pg.qlib));
-    lines.push('gates.pa_quality: ' + String(cg.pa_quality) + ' <- ' + String(pg.pa_quality));
+    lines.push('GATES:');
+    lines.push('  qlib:       ' + String(cg.qlib) + ' <span class="text-slate-500">&lt;-</span> ' + String(pg.qlib));
+    lines.push('  pa_quality: ' + String(cg.pa_quality) + ' <span class="text-slate-500">&lt;-</span> ' + String(pg.pa_quality));
     lines.push('');
-    lines.push('seedRepo:');
-    lines.push('  ' + (cur.seedRepo || '-'));
-    lines.push('  <- ' + (prev.seedRepo || '-'));
-    lines.push('seedPath:');
+    lines.push('SEED:');
+    lines.push('  ' + (cur.seedRepo || '-') + ' <span class="text-slate-500">&lt;-</span> ' + (prev.seedRepo || '-'));
     lines.push('  ' + (cur.seedPath || '-'));
-    lines.push('  <- ' + (prev.seedPath || '-'));
 
-    $('runDiff').textContent = lines.join('\\n');
+    $('runDiff').innerHTML = lines.join('\\n');
   }
 
   function metaFromRun(r){
@@ -802,20 +837,20 @@ HTML = """<!doctype html>
     var c = (seed && seed.candidate) || {};
 
     return [
-      'runId: ' + (r && r.runId || '-'),
-      'status: ' + (r && r.status || '-'),
-      'scoreSource: ' + (s.source || '-'),
-      'candidate: ' + num(s.currentCandidate),
-      'previousBest: ' + num(s.previousBest),
-      'improved: ' + (s.improved === true),
+      'runId:      ' + (r && r.runId || '-'),
+      'status:     ' + (r && r.status || '-'),
+      'source:     ' + (s.source || '-'),
+      'candidate:  ' + num(s.currentCandidate),
+      'prevBest:   ' + num(s.previousBest),
+      'improved:   ' + (s.improved === true),
       'validation: ' + (e.recommendation || '-'),
-      'gates: ' + JSON.stringify(e.gates || {}),
+      'gates:      ' + JSON.stringify(e.gates || {}),
       'seedMethod: ' + (seed.method || '-'),
-      'seedRepo: ' + (c.repo || '-'),
-      'seedPath: ' + (c.path || '-'),
-      'promoted: ' + !!(r && r.promotion && r.promotion.promoted),
-      'deployed: ' + !!(r && r.deploy && r.deploy.active),
-      'startedAt: ' + (r && r.startedAt || '-'),
+      'seedRepo:   ' + (c.repo || '-'),
+      'seedPath:   ' + (c.path || '-'),
+      'promoted:   ' + !!(r && r.promotion && r.promotion.promoted),
+      'deployed:   ' + !!(r && r.deploy && r.deploy.active),
+      'startedAt:  ' + (r && r.startedAt || '-'),
       'finishedAt: ' + (r && r.finishedAt || '-')
     ].join('\\n');
   }
@@ -828,10 +863,11 @@ HTML = """<!doctype html>
       var d = await fetchJSON('/api/run?runId=' + encodeURIComponent(runId));
       var r = d.run || {};
       $('boxMeta').textContent = metaFromRun(r);
-      $('boxJson').textContent = JSON.stringify(r, null, 2);
-      $('boxLog').textContent = '点击上方按钮加载';
+      // JSON 语法高亮化处理
+      $('boxJson').innerHTML = JSON.stringify(r, null, 2).replace(/"(.*?)":/g, '<span class="text-blue-400">"$1"</span>:').replace(/: "(.*?)"/g, ': <span class="text-emerald-400">"$1"</span>');
+      $('boxLog').textContent = 'Select log type above to load...';
     } catch (e) {
-      showErr('加载 run 详情失败: ' + e.message);
+      showErr('Failed to load run details: ' + e.message);
     }
   }
 
@@ -841,7 +877,7 @@ HTML = """<!doctype html>
       var d = await fetchJSON('/api/log?runId=' + encodeURIComponent(SELECTED) + '&kind=' + encodeURIComponent(kind) + '&tail=220');
       $('boxLog').textContent = d.text || '(empty)';
     } catch (e) {
-      showErr('日志加载失败: ' + e.message);
+      showErr('Log load failed: ' + e.message);
     }
   }
 
@@ -858,7 +894,7 @@ HTML = """<!doctype html>
       $('boxJournal').textContent = j.text || '(empty)';
       clearErr();
     } catch (e) {
-      showErr('加载失败: ' + e.message);
+      showErr('Fetch failed: ' + e.message);
     }
   }
 
@@ -873,7 +909,7 @@ HTML = """<!doctype html>
       $('boxJournal').textContent = j.text || '(empty)';
       clearErr();
     } catch(e){
-      showErr('自动刷新失败: ' + e.message);
+      showErr('Auto-refresh failed: ' + e.message);
     }
   }
 
@@ -889,18 +925,10 @@ HTML = """<!doctype html>
     for(var i=0;i<tabs.length;i++){
       tabs[i].addEventListener('click', function(){
         for(var j=0;j<tabs.length;j++){
-          tabs[j].className = 'tabBtn relative inline-flex items-center px-2 py-1 text-xs font-medium bg-white border border-stone-300 text-zinc-700';
+          tabs[j].className = 'tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors';
         }
-        var isFirst = this.getAttribute('data-tab') === 'meta';
-        this.className = 'tabBtn relative inline-flex items-center px-2 py-1 text-xs font-medium bg-zinc-700 text-white';
-        if(isFirst){
-          this.classList.add('rounded-l-md');
-          tabs[1].classList.add('rounded-r-md');
-        } else {
-          this.classList.add('rounded-r-md');
-          tabs[0].classList.add('rounded-l-md');
-        }
-
+        this.className = 'tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors';
+        
         var tab = this.getAttribute('data-tab');
         if(tab === 'meta'){
           $('boxMeta').classList.remove('hidden');
@@ -915,8 +943,10 @@ HTML = """<!doctype html>
     var logs = document.querySelectorAll('.logBtn');
     for(var m=0;m<logs.length;m++){
       logs[m].addEventListener('click', function(){
-        for(var nidx=0;nidx<logs.length;nidx++) logs[nidx].className = logs[nidx].className.replace(' bg-zinc-700 text-white',' bg-white border border-stone-300 text-zinc-700');
-        this.className = this.className.replace(' bg-white border border-stone-300 text-zinc-700',' bg-zinc-700 text-white');
+        for(var nidx=0;nidx<logs.length;nidx++){
+          logs[nidx].className = 'logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors';
+        }
+        this.className = 'logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors';
         loadLog(this.getAttribute('data-kind'));
       });
     }
