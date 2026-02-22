@@ -317,126 +317,125 @@ HTML = """<!doctype html>
   <title>RD Pipeline Dashboard</title>
   <script src='https://cdn.tailwindcss.com'></script>
   <style>
-    /* 优化暗黑模式滚动条 */
+    /* 极简亮色模式滚动条 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     
-    /* 移除原生 select 下拉箭头的丑陋底色 */
-    select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1em; padding-right: 2rem; }
+    /* 优化下拉箭头 */
+    select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1em; padding-right: 2rem; }
   </style>
 </head>
-<body class='bg-slate-950 text-slate-300 min-h-screen font-sans antialiased selection:bg-blue-500/30'>
+<body class='bg-[#fafafa] text-gray-900 min-h-screen font-sans antialiased selection:bg-blue-100'>
   <div class='max-w-[1800px] mx-auto p-4 md:p-6 space-y-5'>
     
-    <header class='bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg shadow-black/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4'>
+    <header class='bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4'>
       <div>
-        <h1 class='text-2xl md:text-3xl font-bold tracking-tight text-white'>RD Pipeline Dashboard</h1>
-        <p class='text-sm text-slate-500 mt-1 uppercase tracking-widest font-mono'>Quant & Strategy Optimization Terminal</p>
+        <h1 class='text-2xl md:text-3xl font-bold tracking-tight text-gray-900'>RD Pipeline Dashboard</h1>
+        <p class='text-sm text-gray-500 mt-1 uppercase tracking-widest font-mono'>Quant & Strategy Optimization Terminal</p>
       </div>
       <div class='flex flex-wrap items-center gap-3'>
-        <span id='badgeTime' class='inline-flex items-center rounded bg-slate-800/50 border border-slate-700/50 px-3 py-1 text-xs font-mono text-slate-400'>更新时间 -</span>
-        <span id='badgeSvc' class='inline-flex items-center rounded border px-3 py-1 text-xs font-mono bg-slate-800 border-slate-700 text-slate-400'>服务 -</span>
-        <button id='btnRefresh' type='button' class='rounded bg-blue-600/10 border border-blue-500/30 px-4 py-1.5 text-sm font-mono text-blue-400 hover:bg-blue-600/20 hover:text-blue-300 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50'>REFRESH</button>
+        <span id='badgeTime' class='inline-flex items-center rounded bg-gray-50 border border-gray-200 px-3 py-1 text-xs font-mono text-gray-500'>更新时间 -</span>
+        <span id='badgeSvc' class='inline-flex items-center rounded border px-3 py-1 text-xs font-mono bg-gray-50 border-gray-200 text-gray-500'>服务 -</span>
+        <button id='btnRefresh' type='button' class='rounded bg-white border border-gray-200 px-4 py-1.5 text-sm font-mono text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-200'>REFRESH</button>
       </div>
     </header>
 
-    <div id='errorBox' class='hidden rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-400 font-mono'></div>
+    <div id='errorBox' class='hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 font-mono'></div>
 
     <section class='grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4'>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Total Runs</p>
-        <p id='kRuns' class='mt-2 text-3xl font-bold text-white font-mono'>-</p>
-        <p id='kRunsSub' class='text-xs text-emerald-400/80 mt-1 font-mono'>-</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Total Runs</p>
+        <p id='kRuns' class='mt-2 text-3xl font-bold text-gray-900 font-mono'>-</p>
+        <p id='kRunsSub' class='text-xs text-emerald-600 mt-1 font-mono'>-</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Best Candidate</p>
-        <p id='kBest' class='mt-2 text-3xl font-bold text-emerald-400 font-mono'>-</p>
-        <p id='kBestRun' class='text-xs text-slate-500 mt-1 truncate font-mono'>-</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Best Candidate</p>
+        <p id='kBest' class='mt-2 text-3xl font-bold text-emerald-600 font-mono'>-</p>
+        <p id='kBestRun' class='text-xs text-gray-400 mt-1 truncate font-mono'>-</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Latest Cand</p>
-        <p id='kLast' class='mt-2 text-3xl font-bold text-white font-mono'>-</p>
-        <p id='kLastSub' class='text-xs text-slate-500 mt-1 truncate font-mono'>-</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Latest Cand</p>
+        <p id='kLast' class='mt-2 text-3xl font-bold text-gray-900 font-mono'>-</p>
+        <p id='kLastSub' class='text-xs text-gray-400 mt-1 truncate font-mono'>-</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Validation Dist</p>
-        <p id='kReco' class='text-[11px] mt-3 leading-relaxed text-slate-400 font-mono'>-</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Validation Dist</p>
+        <p id='kReco' class='text-[11px] mt-3 leading-relaxed text-gray-500 font-mono'>-</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Top Seed Repo</p>
-        <p id='kSeed' class='text-[11px] mt-3 leading-relaxed text-slate-400 break-all font-mono'>-</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Top Seed Repo</p>
+        <p id='kSeed' class='text-[11px] mt-3 leading-relaxed text-gray-500 break-all font-mono'>-</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors flex flex-col justify-between'>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between'>
         <div>
-          <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Cycle Progress</p>
-          <p class='mt-2 text-sm font-mono text-slate-300'><span id='cycleText'>-/-</span> · Done: <span id='cycleDone'>-</span></p>
+          <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Cycle Progress</p>
+          <p class='mt-2 text-sm font-mono text-gray-700'><span id='cycleText'>-/-</span> · Done: <span id='cycleDone'>-</span></p>
         </div>
         <div class='mt-3 w-full'>
-          <div class='h-1.5 w-full rounded-full bg-slate-800 overflow-hidden'>
+          <div class='h-1.5 w-full rounded-full bg-gray-100 overflow-hidden'>
             <div id='cycleBar' class='h-1.5 rounded-full bg-blue-500' style='width:0%'></div>
           </div>
-          <p id='cycleState' class='text-[10px] text-slate-500 mt-2 font-mono uppercase tracking-wide'>-</p>
+          <p id='cycleState' class='text-[10px] text-gray-400 mt-2 font-mono uppercase tracking-wide'>-</p>
         </div>
       </div>
     </section>
 
     <section class='grid grid-cols-1 md:grid-cols-4 gap-4'>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 md:col-span-2 relative overflow-hidden'>
-        <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm md:col-span-2 relative overflow-hidden'>
         <div class='flex items-center justify-between'>
-          <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Active Iteration</p>
-          <span id='liveBadge' class='inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-slate-700 bg-slate-800 text-slate-400'>idle</span>
+          <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Active Iteration</p>
+          <span id='liveBadge' class='inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-gray-200 bg-gray-50 text-gray-500'>idle</span>
         </div>
-        <p class='mt-2 text-xl font-bold text-white font-mono' id='liveRun'>-</p>
-        <p class='text-sm mt-1 text-slate-400 font-mono'>Iter: <span id='liveIter' class='text-slate-200'>-/-</span> · Done: <span id='liveDone' class='text-slate-200'>-</span> · Stage: <span id='liveStage' class='text-blue-400'>-</span></p>
-        <p class='text-[11px] text-slate-500 mt-3 break-all font-mono border-t border-slate-800 pt-2' id='liveLine'>-</p>
+        <p class='mt-2 text-xl font-bold text-gray-900 font-mono' id='liveRun'>-</p>
+        <p class='text-sm mt-1 text-gray-500 font-mono'>Iter: <span id='liveIter' class='text-gray-900'>-/-</span> · Done: <span id='liveDone' class='text-gray-900'>-</span> · Stage: <span id='liveStage' class='text-blue-600'>-</span></p>
+        <p class='text-[11px] text-gray-400 mt-3 break-all font-mono border-t border-gray-100 pt-2' id='liveLine'>-</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Iteration Score</p>
-        <p class='mt-2 text-3xl font-bold text-white font-mono' id='liveScore'>-</p>
-        <p class='text-[10px] text-slate-500 mt-2 uppercase tracking-wide'>Last completed score</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Iteration Score</p>
+        <p class='mt-2 text-3xl font-bold text-gray-900 font-mono' id='liveScore'>-</p>
+        <p class='text-[10px] text-gray-400 mt-2 uppercase tracking-wide'>Last completed score</p>
       </div>
-      <div class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 hover:border-slate-700 transition-colors'>
-        <p class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold'>Refresh Rate</p>
-        <p class='mt-2 text-3xl font-bold text-slate-300 font-mono'>12s</p>
-        <p class='text-[10px] text-slate-500 mt-2 uppercase tracking-wide'>Auto-refresh enabled</p>
+      <div class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+        <p class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold'>Refresh Rate</p>
+        <p class='mt-2 text-3xl font-bold text-gray-700 font-mono'>12s</p>
+        <p class='text-[10px] text-gray-400 mt-2 uppercase tracking-wide'>Auto-refresh enabled</p>
       </div>
     </section>
 
     <main class='grid grid-cols-1 xl:grid-cols-12 gap-5'>
-      <section class='xl:col-span-8 bg-slate-900 border border-slate-800 rounded-xl shadow-lg shadow-black/20 flex flex-col h-[760px]'>
+      <section class='xl:col-span-8 bg-white border border-gray-200 rounded-xl shadow-sm flex flex-col h-[760px]'>
         
-        <div class='p-4 border-b border-slate-800 space-y-3 bg-slate-900 rounded-t-xl z-10'>
+        <div class='p-4 border-b border-gray-100 space-y-3 bg-white rounded-t-xl z-10'>
           <div class='grid grid-cols-1 lg:grid-cols-12 gap-3'>
-            <input id='fQuery' type='text' class='lg:col-span-5 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-600 font-mono transition-colors' placeholder='Search runId / repo / path...'>
-            <select id='fStatus' class='lg:col-span-2 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono transition-colors'>
+            <input id='fQuery' type='text' class='lg:col-span-5 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-gray-400 font-mono transition-colors' placeholder='Search runId / repo / path...'>
+            <select id='fStatus' class='lg:col-span-2 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono bg-white'>
               <option value='all'>Status: All</option><option value='ok'>OK</option><option value='error'>Error</option><option value='unknown'>Unknown</option>
             </select>
-            <select id='fReco' class='lg:col-span-2 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono transition-colors'>
+            <select id='fReco' class='lg:col-span-2 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono bg-white'>
               <option value='all'>Valid: All</option><option value='GO_DRY_RUN'>GO_DRY_RUN</option><option value='NEEDS_MORE_ITERATION'>NEEDS_MORE</option><option value='N/A'>N/A</option>
             </select>
-            <select id='fSort' class='lg:col-span-3 block w-full rounded bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono transition-colors'>
+            <select id='fSort' class='lg:col-span-3 block w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono bg-white'>
               <option value='time_desc'>Time (Newest)</option><option value='time_asc'>Time (Oldest)</option><option value='score_desc'>Score (High)</option><option value='score_asc'>Score (Low)</option>
             </select>
           </div>
-          <div class='flex flex-wrap items-center gap-5 text-xs text-slate-400 font-mono'>
-            <label class='inline-flex items-center gap-2 cursor-pointer hover:text-slate-200 transition-colors'>
-              <input id='fImp' type='checkbox' class='h-4 w-4 rounded bg-slate-950 border-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900'> Only Improved
+          <div class='flex flex-wrap items-center gap-5 text-xs text-gray-600 font-mono'>
+            <label class='inline-flex items-center gap-2 cursor-pointer hover:text-gray-900'>
+              <input id='fImp' type='checkbox' class='h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500'> Only Improved
             </label>
-            <label class='inline-flex items-center gap-2 cursor-pointer hover:text-slate-200 transition-colors'>
-              <input id='fAuto' type='checkbox' class='h-4 w-4 rounded bg-slate-950 border-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900' checked> Auto Refresh
+            <label class='inline-flex items-center gap-2 cursor-pointer hover:text-gray-900'>
+              <input id='fAuto' type='checkbox' class='h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500' checked> Auto Refresh
             </label>
-            <span id='rowHint' class='text-slate-500 ml-auto'>-</span>
+            <span id='rowHint' class='text-gray-400 ml-auto'>-</span>
           </div>
         </div>
 
         <div class='flex-1 overflow-auto p-1'>
           <table class='min-w-[1280px] w-full text-left text-xs whitespace-nowrap'>
             <thead class='sticky top-0 z-20'>
-              <tr class='bg-slate-800/95 backdrop-blur-sm text-slate-400 uppercase tracking-wider text-[10px]'>
-                <th class='px-4 py-3 font-semibold rounded-tl'>runId</th>
+              <tr class='bg-gray-50/90 backdrop-blur-sm text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100'>
+                <th class='px-4 py-3 font-semibold'>runId</th>
                 <th class='px-3 py-3 font-semibold'>Status</th>
                 <th class='px-3 py-3 font-semibold'>Source</th>
                 <th class='px-3 py-3 font-semibold text-right'>Score</th>
@@ -446,63 +445,63 @@ HTML = """<!doctype html>
                 <th class='px-3 py-3 font-semibold'>Seed Path</th>
                 <th class='px-3 py-3 font-semibold text-center'>Pro</th>
                 <th class='px-3 py-3 font-semibold text-center'>Dep</th>
-                <th class='px-4 py-3 font-semibold rounded-tr text-right'>Finished At</th>
+                <th class='px-4 py-3 font-semibold text-right'>Finished At (SH)</th>
               </tr>
             </thead>
-            <tbody id='runTable' class='font-mono text-[11px] divide-y divide-slate-800/50'></tbody>
+            <tbody id='runTable' class='font-mono text-[11px] divide-y divide-gray-100'></tbody>
           </table>
         </div>
       </section>
 
       <aside class='xl:col-span-4 space-y-4 h-[760px] overflow-y-auto pr-1'>
         
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
-          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cycle Compare (Last 8)</h3>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cycle Compare (Last 8)</h3>
           <div id='cycleCompare' class='space-y-2'></div>
         </section>
 
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
-          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Gates Heatmap (Last 12)</h3>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Gates Heatmap (Last 12)</h3>
           <div id='gatesHeat' class='space-y-1 text-[11px]'></div>
         </section>
 
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
-          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Run Diff (Selected vs Prev)</h3>
-          <pre id='runDiff' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 max-h-48 overflow-auto leading-relaxed'>Select a run on the left</pre>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Run Diff (Selected vs Prev)</h3>
+          <pre id='runDiff' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 max-h-48 overflow-auto leading-relaxed'>Select a run on the left</pre>
         </section>
 
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 flex flex-col'>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col'>
           <div class='flex items-center justify-between mb-3'>
-            <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Run Details</h3>
-            <div class='inline-flex rounded bg-slate-950 p-1 border border-slate-800'>
-              <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors' data-tab='meta'>Meta</button>
-              <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors' data-tab='json'>JSON</button>
+            <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Run Details</h3>
+            <div class='inline-flex rounded bg-gray-100 p-1 border border-gray-200'>
+              <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-white text-gray-900 shadow-sm border border-gray-200' data-tab='meta'>Meta</button>
+              <button class='tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900' data-tab='json'>JSON</button>
             </div>
           </div>
-          <pre id='boxMeta' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 h-56 overflow-auto leading-relaxed'>Select a run on the left</pre>
-          <pre id='boxJson' class='hidden rounded-lg bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 h-56 overflow-auto leading-relaxed'></pre>
+          <pre id='boxMeta' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 h-56 overflow-auto leading-relaxed'>Select a run on the left</pre>
+          <pre id='boxJson' class='hidden rounded-lg bg-gray-50 border border-gray-100 p-3 text-[11px] font-mono text-gray-700 h-56 overflow-auto leading-relaxed'></pre>
         </section>
 
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10 flex flex-col'>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col'>
           <div class='flex flex-wrap items-center justify-between mb-3 gap-2'>
-            <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Logs Preview</h3>
-            <div class='inline-flex rounded bg-slate-950 p-1 border border-slate-800'>
-              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors' data-kind='iterate'>Iterate</button>
-              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors' data-kind='bridge'>Bridge</button>
-              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors' data-kind='validation'>Validation</button>
+            <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Logs Preview</h3>
+            <div class='inline-flex rounded bg-gray-100 p-1 border border-gray-200'>
+              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-white text-gray-900 shadow-sm border border-gray-200' data-kind='iterate'>Iterate</button>
+              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900' data-kind='bridge'>Bridge</button>
+              <button class='logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900' data-kind='validation'>Validation</button>
             </div>
           </div>
-          <pre id='boxLog' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-400 h-56 overflow-auto leading-relaxed'>Click a button above to load</pre>
+          <pre id='boxLog' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 h-56 overflow-auto leading-relaxed'>Click a button above to load</pre>
         </section>
 
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
-          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Scout Top</h3>
-          <pre id='boxScout' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-400 max-h-48 overflow-auto leading-relaxed'>Loading...</pre>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Scout Top</h3>
+          <pre id='boxScout' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 max-h-48 overflow-auto leading-relaxed'>Loading...</pre>
         </section>
 
-        <section class='bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg shadow-black/10'>
-          <h3 class='text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> Service Journal</h3>
-          <pre id='boxJournal' class='rounded-lg bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-400 h-64 overflow-auto leading-relaxed'>Loading...</pre>
+        <section class='bg-white border border-gray-200 rounded-xl p-4 shadow-sm'>
+          <h3 class='text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2'><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> Service Journal</h3>
+          <pre id='boxJournal' class='rounded-lg bg-gray-50 border border-gray-100 p-3 text-[10px] font-mono text-gray-600 h-64 overflow-auto leading-relaxed'>Loading...</pre>
         </section>
       </aside>
     </main>
@@ -536,30 +535,55 @@ HTML = """<!doctype html>
     var s = v > 0 ? '+' : '';
     return s + num(v);
   }
+
+  // ============== 上海时间转换核心函数 ==============
+  function shTime(isoStr, mode) {
+    if (!isoStr || isoStr === '-') return '-';
+    var d = new Date(isoStr);
+    if (isNaN(d.getTime())) return isoStr; 
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Shanghai',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(d);
+      
+      var m = {};
+      for(var i=0; i<parts.length; i++) m[parts[i].type] = parts[i].value;
+      
+      if (mode === 'time') return m.hour + ':' + m.minute + ':' + m.second;
+      if (mode === 'short') return m.month + '-' + m.day + ' ' + m.hour + ':' + m.minute;
+      return m.year + '-' + m.month + '-' + m.day + ' ' + m.hour + ':' + m.minute + ':' + m.second;
+    } catch(e) {
+      return isoStr;
+    }
+  }
+  // ===============================================
   
-  // 颜色系统：绿涨红跌
+  // 颜色系统：绿涨红跌 (浅色模式适配)
   function dcls(v){
-    if(v === null || v === undefined || isNaN(v)) return 'text-slate-500';
-    return v >= 0 ? 'text-emerald-400' : 'text-rose-400';
+    if(v === null || v === undefined || isNaN(v)) return 'text-gray-500';
+    return v >= 0 ? 'text-emerald-600' : 'text-red-600';
   }
   function badge(text, cls){ return '<span class="inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-widest font-semibold '+cls+'">'+esc(text)+'</span>'; }
   function gateBadge(v){
-    if(v === true) return badge('PASS','border-emerald-500/30 bg-emerald-500/10 text-emerald-400');
-    if(v === false) return badge('FAIL','border-rose-500/30 bg-rose-500/10 text-rose-400');
-    return badge('N/A','border-slate-700 bg-slate-800 text-slate-400');
+    if(v === true) return badge('PASS','border-emerald-200 bg-emerald-50 text-emerald-700');
+    if(v === false) return badge('FAIL','border-red-200 bg-red-50 text-red-700');
+    return badge('N/A','border-gray-200 bg-gray-100 text-gray-500');
   }
   
-  // 暗黑热力图色块
+  // 浅色模式热力图色块
   function heatClass(v, minv, maxv){
     var x = n(v);
-    if(x === null) return 'bg-slate-950 text-slate-600 border-slate-800';
+    if(x === null) return 'bg-gray-50 text-gray-500 border-gray-200';
     var span = (maxv - minv) || 1;
     var t = (x - minv) / span;
-    if(t < 0.2) return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
-    if(t < 0.4) return 'bg-orange-500/10 text-orange-400 border-orange-500/20';
-    if(t < 0.6) return 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20';
-    if(t < 0.8) return 'bg-lime-500/10 text-lime-400 border-lime-500/20';
-    return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+    if(t < 0.2) return 'bg-red-50 text-red-700 border-red-200';
+    if(t < 0.4) return 'bg-orange-50 text-orange-700 border-orange-200';
+    if(t < 0.6) return 'bg-yellow-50 text-yellow-700 border-yellow-200';
+    if(t < 0.8) return 'bg-lime-50 text-lime-700 border-lime-200';
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   }
 
   function showErr(msg){ $('errorBox').classList.remove('hidden'); $('errorBox').textContent = msg; }
@@ -581,7 +605,8 @@ HTML = """<!doctype html>
   }
 
   function renderStatus(s){
-    $('badgeTime').textContent = 'UPDATED ' + ((s.time || '-').split('T')[1]?.split('.')[0] || '-');
+    // 使用上海时间更新顶部 Badge
+    $('badgeTime').textContent = 'UPDATED ' + shTime(s.time, 'time');
 
     var live = s.live || {};
     $('liveRun').textContent = live.runId || '-';
@@ -593,18 +618,18 @@ HTML = """<!doctype html>
 
     if (live.active) {
       $('liveBadge').textContent = 'running';
-      $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]';
+      $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-emerald-200 bg-emerald-50 text-emerald-700';
     } else {
       $('liveBadge').textContent = 'idle';
-      $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-slate-700 bg-slate-800 text-slate-500';
+      $('liveBadge').className = 'inline-flex items-center rounded border px-2 py-0.5 text-[10px] uppercase tracking-widest font-mono border-gray-200 bg-gray-50 text-gray-500';
     }
 
     var svc = ((s.services||{}).rd_optimize_qlib)||{};
     var ok = svc.ActiveState === 'active' || (svc.ActiveState === 'inactive' && svc.Result === 'success');
     $('badgeSvc').textContent = 'RD-LOOP: ' + (ok ? 'OK' : 'ERR');
     $('badgeSvc').className = 'inline-flex items-center rounded border px-3 py-1 text-xs font-mono ' + (ok
-      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-      : 'bg-rose-500/10 text-rose-400 border-rose-500/30');
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : 'bg-red-50 text-red-700 border-red-200');
 
     var agg = (((s.continuous||{}).aggregates)||{});
     var st = (((s.continuous||{}).state)||{});
@@ -688,35 +713,35 @@ HTML = """<!doctype html>
     var html = '';
     for(var i=0;i<FILTERED.length;i++){
       var r = FILTERED[i];
-      var active = SELECTED === r.runId ? 'bg-blue-500/10 border-l-2 border-l-blue-500' : 'hover:bg-slate-800/50 border-l-2 border-l-transparent cursor-pointer';
+      var active = SELECTED === r.runId ? 'bg-blue-50/50 border-l-2 border-l-blue-500' : 'hover:bg-gray-50 border-l-2 border-l-transparent cursor-pointer';
       
       var stBadge = r.status === 'ok'
-        ? badge('OK','border-emerald-500/30 bg-emerald-500/10 text-emerald-400')
-        : badge(r.status || 'UNK','border-rose-500/30 bg-rose-500/10 text-rose-400');
+        ? badge('OK','border-emerald-200 bg-emerald-50 text-emerald-700')
+        : badge(r.status || 'UNK','border-red-200 bg-red-50 text-red-700');
       
       var vr = r.validationReco || 'N/A';
       var vrBadge = vr === 'GO_DRY_RUN'
-        ? badge(vr,'border-emerald-500/30 bg-emerald-500/10 text-emerald-400')
+        ? badge(vr,'border-emerald-200 bg-emerald-50 text-emerald-700')
         : (vr === 'NEEDS_MORE_ITERATION'
-            ? badge('NEEDS_MORE','border-amber-500/30 bg-amber-500/10 text-amber-400')
-            : badge(vr,'border-slate-700 bg-slate-800 text-slate-400'));
+            ? badge('NEEDS_MORE','border-amber-200 bg-amber-50 text-amber-700')
+            : badge(vr,'border-gray-200 bg-gray-100 text-gray-500'));
 
       html += '<tr class="transition-colors group '+active+'" data-run="'+esc(r.runId)+'">'
-        + '<td class="px-4 py-2.5 text-slate-300">'+esc(shortRun(r.runId))+'</td>'
+        + '<td class="px-4 py-2.5 text-gray-900">'+esc(shortRun(r.runId))+'</td>'
         + '<td class="px-3 py-2.5">'+stBadge+'</td>'
-        + '<td class="px-3 py-2.5 text-slate-400 truncate max-w-[80px]">'+esc(r.scoreSource || '-')+'</td>'
-        + '<td class="px-3 py-2.5 text-right font-bold '+(r.candidateScore>0?'text-emerald-400':'text-slate-300')+'">'+esc(num(r.candidateScore))+'</td>'
-        + '<td class="px-3 py-2.5 text-center">'+(r.improved===true?'<span class="text-emerald-400">●</span>':'<span class="text-slate-600">○</span>')+'</td>'
+        + '<td class="px-3 py-2.5 text-gray-500 truncate max-w-[80px]">'+esc(r.scoreSource || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-right font-bold '+(r.candidateScore>0?'text-emerald-600':'text-gray-900')+'">'+esc(num(r.candidateScore))+'</td>'
+        + '<td class="px-3 py-2.5 text-center">'+(r.improved===true?'<span class="text-emerald-500">●</span>':'<span class="text-gray-300">○</span>')+'</td>'
         + '<td class="px-3 py-2.5">'+vrBadge+'</td>'
-        + '<td class="px-3 py-2.5 text-slate-300 truncate max-w-[120px] group-hover:text-white" title="'+esc(r.seedRepo)+'">'+esc(r.seedRepo || '-')+'</td>'
-        + '<td class="px-3 py-2.5 text-slate-400 truncate max-w-[100px]" title="'+esc(r.seedPath)+'">'+esc(r.seedPath || '-')+'</td>'
-        + '<td class="px-3 py-2.5 text-center">'+(r.promoted===true?'<span class="text-emerald-400">Y</span>':'<span class="text-slate-600">-</span>')+'</td>'
-        + '<td class="px-3 py-2.5 text-center">'+(r.deployed===true?'<span class="text-blue-400">Y</span>':'<span class="text-slate-600">-</span>')+'</td>'
-        + '<td class="px-4 py-2.5 text-right text-slate-500 text-[10px]">'+(esc(r.finishedAt || '-').split('T')[1]?.split('.')[0] || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-gray-600 truncate max-w-[120px] group-hover:text-gray-900" title="'+esc(r.seedRepo)+'">'+esc(r.seedRepo || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-gray-500 truncate max-w-[100px]" title="'+esc(r.seedPath)+'">'+esc(r.seedPath || '-')+'</td>'
+        + '<td class="px-3 py-2.5 text-center">'+(r.promoted===true?'<span class="text-emerald-600 font-bold">Y</span>':'<span class="text-gray-400">-</span>')+'</td>'
+        + '<td class="px-3 py-2.5 text-center">'+(r.deployed===true?'<span class="text-blue-600 font-bold">Y</span>':'<span class="text-gray-400">-</span>')+'</td>'
+        + '<td class="px-4 py-2.5 text-right text-gray-400 text-[10px]">' + shTime(r.finishedAt, 'short') + '</td>'
         + '</tr>';
     }
     if(!html){
-      html = '<tr><td colspan="11" class="px-4 py-12 text-slate-500 text-center uppercase tracking-widest text-xs">No matching runs found</td></tr>';
+      html = '<tr><td colspan="11" class="px-4 py-12 text-gray-400 text-center uppercase tracking-widest text-xs">No matching runs found</td></tr>';
     }
     $('runTable').innerHTML = html;
 
@@ -728,7 +753,7 @@ HTML = """<!doctype html>
 
   function renderCycleCompare(){
     var items = FILTERED.slice(0, 8);
-    if(!items.length){ $('cycleCompare').innerHTML = '<div class="text-xs text-slate-500 font-mono">No data</div>'; return; }
+    if(!items.length){ $('cycleCompare').innerHTML = '<div class="text-xs text-gray-400 font-mono">No data</div>'; return; }
 
     var maxAbs = 1;
     for(var i=0;i<items.length;i++){
@@ -746,16 +771,16 @@ HTML = """<!doctype html>
       var gates = r.validationGates || {};
       var w = Math.max(4, Math.round((Math.abs(c||0) / maxAbs) * 100));
 
-      html += '<div class="rounded-lg border border-slate-800/60 bg-slate-950 p-3 hover:border-slate-700 transition-colors">'
+      html += '<div class="rounded-lg border border-gray-100 bg-gray-50 p-3 hover:border-gray-200 transition-colors">'
         + '<div class="flex items-center justify-between text-[11px] font-mono">'
-        + '<span class="text-slate-400">#'+esc(shortRun(r.runId))+'</span>'
-        + '<span class="'+dcls(d)+'">Δ '+esc(delta(d))+'</span>'
+        + '<span class="text-gray-600 font-semibold">#'+esc(shortRun(r.runId))+'</span>'
+        + '<span class="font-bold '+dcls(d)+'">Δ '+esc(delta(d))+'</span>'
         + '</div>'
         + '<div class="mt-2 flex items-center justify-between text-xs font-mono">'
-        + '<span class="text-slate-200">cand: '+esc(num(c))+'</span>'
-        + '<span class="text-slate-500">qlib: '+esc(num(r.qlibScore))+' · pa: '+esc(num(r.priceactionScore))+'</span>'
+        + '<span class="text-gray-900">cand: '+esc(num(c))+'</span>'
+        + '<span class="text-gray-500">qlib: '+esc(num(r.qlibScore))+' · pa: '+esc(num(r.priceactionScore))+'</span>'
         + '</div>'
-        + '<div class="mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"><div class="h-1.5 rounded-full bg-blue-500/80" style="width:'+w+'%"></div></div>'
+        + '<div class="mt-2 h-1.5 w-full rounded-full bg-gray-200 overflow-hidden"><div class="h-1.5 rounded-full bg-blue-500" style="width:'+w+'%"></div></div>'
         + '<div class="mt-3 flex gap-2">'+gateBadge(gates.qlib)+' '+gateBadge(gates.pa_quality)+'</div>'
         + '</div>';
     }
@@ -764,24 +789,24 @@ HTML = """<!doctype html>
 
   function renderGatesHeat(){
     var rows = FILTERED.slice(0, 12);
-    if(!rows.length){ $('gatesHeat').innerHTML = '<div class="text-xs text-slate-500 font-mono">No data</div>'; return; }
+    if(!rows.length){ $('gatesHeat').innerHTML = '<div class="text-xs text-gray-400 font-mono">No data</div>'; return; }
 
     var vals = rows.map(function(r){ return n(r.candidateScore); }).filter(function(x){ return x !== null; });
     var minv = vals.length ? Math.min.apply(null, vals) : 0;
     var maxv = vals.length ? Math.max.apply(null, vals) : 1;
 
-    var html = '<div class="grid grid-cols-[60px_1fr_45px_45px] gap-1.5 text-slate-500 font-semibold uppercase tracking-widest text-[9px] mb-2 px-1">'
+    var html = '<div class="grid grid-cols-[60px_1fr_45px_45px] gap-1.5 text-gray-400 font-semibold uppercase tracking-widest text-[9px] mb-2 px-1">'
       + '<div>RUN</div><div>CANDIDATE</div><div class="text-center">QLIB</div><div class="text-center">PA</div></div>';
 
     for(var i=0;i<rows.length;i++){
       var r = rows[i];
       var g = r.validationGates || {};
-      var qcls = g.qlib === true ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : (g.qlib === false ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' : 'bg-slate-800 border-slate-700 text-slate-500');
-      var pcls = g.pa_quality === true ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : (g.pa_quality === false ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' : 'bg-slate-800 border-slate-700 text-slate-500');
+      var qcls = g.qlib === true ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : (g.qlib === false ? 'bg-red-50 border-red-200 text-red-700' : 'bg-gray-100 border-gray-200 text-gray-500');
+      var pcls = g.pa_quality === true ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : (g.pa_quality === false ? 'bg-red-50 border-red-200 text-red-700' : 'bg-gray-100 border-gray-200 text-gray-500');
       var hcls = heatClass(r.candidateScore, minv, maxv);
       
       html += '<div class="grid grid-cols-[60px_1fr_45px_45px] gap-1.5 font-mono text-[10px]">'
-        + '<div class="px-1.5 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400 truncate">'+esc(shortRun(r.runId))+'</div>'
+        + '<div class="px-1.5 py-1 rounded bg-white border border-gray-200 text-gray-600 truncate">'+esc(shortRun(r.runId))+'</div>'
         + '<div class="px-2 py-1 rounded border '+hcls+' text-right font-bold">'+esc(num(r.candidateScore))+'</div>'
         + '<div class="px-1 py-1 rounded border text-center '+qcls+'">'+(g.qlib===true?'✓':(g.qlib===false?'✕':'·'))+'</div>'
         + '<div class="px-1 py-1 rounded border text-center '+pcls+'">'+(g.pa_quality===true?'✓':(g.pa_quality===false?'✕':'·'))+'</div>'
@@ -806,24 +831,24 @@ HTML = """<!doctype html>
     var dp = (n(cur.priceactionScore)!==null && n(prev.priceactionScore)!==null) ? (n(cur.priceactionScore)-n(prev.priceactionScore)) : null;
 
     var lines = [];
-    lines.push('<span class="text-blue-400">CUR:</span> ' + (cur.runId || '-'));
-    lines.push('<span class="text-slate-500">PRV:</span> ' + (prev.runId || '-'));
+    lines.push('<span class="text-blue-600 font-bold">CUR:</span> ' + (cur.runId || '-'));
+    lines.push('<span class="text-gray-400">PRV:</span> ' + (prev.runId || '-'));
     lines.push('');
-    lines.push('CANDIDATE Δ: <span class="'+dcls(dc)+'">'+delta(dc)+'</span>');
-    lines.push('QLIB      Δ: <span class="'+dcls(dq)+'">'+delta(dq)+'</span>');
-    lines.push('PA        Δ: <span class="'+dcls(dp)+'">'+delta(dp)+'</span>');
+    lines.push('CANDIDATE Δ: <span class="font-bold '+dcls(dc)+'">'+delta(dc)+'</span>');
+    lines.push('QLIB      Δ: <span class="font-bold '+dcls(dq)+'">'+delta(dq)+'</span>');
+    lines.push('PA        Δ: <span class="font-bold '+dcls(dp)+'">'+delta(dp)+'</span>');
     lines.push('');
     lines.push('VALIDATION:');
-    lines.push('  ' + (cur.validationReco || 'N/A') + ' <span class="text-slate-500">&lt;-</span> ' + (prev.validationReco || 'N/A'));
+    lines.push('  ' + (cur.validationReco || 'N/A') + ' <span class="text-gray-400">&lt;-</span> ' + (prev.validationReco || 'N/A'));
     lines.push('');
     var cg = cur.validationGates || {};
     var pg = prev.validationGates || {};
     lines.push('GATES:');
-    lines.push('  qlib:       ' + String(cg.qlib) + ' <span class="text-slate-500">&lt;-</span> ' + String(pg.qlib));
-    lines.push('  pa_quality: ' + String(cg.pa_quality) + ' <span class="text-slate-500">&lt;-</span> ' + String(pg.pa_quality));
+    lines.push('  qlib:       ' + String(cg.qlib) + ' <span class="text-gray-400">&lt;-</span> ' + String(pg.qlib));
+    lines.push('  pa_quality: ' + String(cg.pa_quality) + ' <span class="text-gray-400">&lt;-</span> ' + String(pg.pa_quality));
     lines.push('');
     lines.push('SEED:');
-    lines.push('  ' + (cur.seedRepo || '-') + ' <span class="text-slate-500">&lt;-</span> ' + (prev.seedRepo || '-'));
+    lines.push('  ' + (cur.seedRepo || '-') + ' <span class="text-gray-400">&lt;-</span> ' + (prev.seedRepo || '-'));
     lines.push('  ' + (cur.seedPath || '-'));
 
     $('runDiff').innerHTML = lines.join('\\n');
@@ -850,8 +875,8 @@ HTML = """<!doctype html>
       'seedPath:   ' + (c.path || '-'),
       'promoted:   ' + !!(r && r.promotion && r.promotion.promoted),
       'deployed:   ' + !!(r && r.deploy && r.deploy.active),
-      'startedAt:  ' + (r && r.startedAt || '-'),
-      'finishedAt: ' + (r && r.finishedAt || '-')
+      'startedAt:  ' + shTime(r && r.startedAt),
+      'finishedAt: ' + shTime(r && r.finishedAt)
     ].join('\\n');
   }
 
@@ -863,8 +888,7 @@ HTML = """<!doctype html>
       var d = await fetchJSON('/api/run?runId=' + encodeURIComponent(runId));
       var r = d.run || {};
       $('boxMeta').textContent = metaFromRun(r);
-      // JSON 语法高亮化处理
-      $('boxJson').innerHTML = JSON.stringify(r, null, 2).replace(/"(.*?)":/g, '<span class="text-blue-400">"$1"</span>:').replace(/: "(.*?)"/g, ': <span class="text-emerald-400">"$1"</span>');
+      $('boxJson').innerHTML = JSON.stringify(r, null, 2).replace(/"(.*?)":/g, '<span class="text-gray-900 font-semibold">"$1"</span>:').replace(/: "(.*?)"/g, ': <span class="text-emerald-600">"$1"</span>');
       $('boxLog').textContent = 'Select log type above to load...';
     } catch (e) {
       showErr('Failed to load run details: ' + e.message);
@@ -925,9 +949,9 @@ HTML = """<!doctype html>
     for(var i=0;i<tabs.length;i++){
       tabs[i].addEventListener('click', function(){
         for(var j=0;j<tabs.length;j++){
-          tabs[j].className = 'tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors';
+          tabs[j].className = 'tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900';
         }
-        this.className = 'tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors';
+        this.className = 'tabBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-white text-gray-900 shadow-sm border border-gray-200';
         
         var tab = this.getAttribute('data-tab');
         if(tab === 'meta'){
@@ -944,9 +968,9 @@ HTML = """<!doctype html>
     for(var m=0;m<logs.length;m++){
       logs[m].addEventListener('click', function(){
         for(var nidx=0;nidx<logs.length;nidx++){
-          logs[nidx].className = 'logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-slate-400 hover:text-slate-200 transition-colors';
+          logs[nidx].className = 'logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium text-gray-500 hover:text-gray-900';
         }
-        this.className = 'logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-slate-800 text-white shadow-sm transition-colors';
+        this.className = 'logBtn rounded px-3 py-1 text-[10px] uppercase tracking-wide font-medium bg-white text-gray-900 shadow-sm border border-gray-200';
         loadLog(this.getAttribute('data-kind'));
       });
     }
@@ -963,8 +987,7 @@ HTML = """<!doctype html>
 })();
 </script>
 </body>
-</html>
-"""
+</html>"""
 
 
 class Handler(BaseHTTPRequestHandler):
